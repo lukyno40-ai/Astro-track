@@ -398,6 +398,49 @@ function updateMoonSvg(fraction,phase){
   var d="M 24 4 A 20 20 0 0 "+limbSweep+" 24 44 A "+rx.toFixed(2)+" 20 0 0 "+termSweep+" 24 4 Z";
   pathEl.setAttribute("d",d);
 }
+function calcMoonDarkWindow(n){
+  var tStart=n.s1.night||n.s1.sunset||hourInstant(n.date+"T21:00");
+  var tEnd=n.s2.nightEnd||n.s2.sunrise||new Date(tStart.getTime()+7*36e5);
+  var totalMs=tEnd.getTime()-tStart.getTime();
+  if(totalMs<=0)return{status:"Bez astronomickej tmy",dur:"--",ratio:0};
+
+  var step=600000;
+  var noMoonMs=0;
+  var intervals=[],curStart=null;
+  for(var t=tStart.getTime();t<tEnd.getTime();t+=step){
+    var segEnd=Math.min(t+step,tEnd.getTime());
+    var mid=new Date((t+segEnd)/2);
+    var down=AstroMath.getMoonPosition(mid,currentLat,currentLon).altitude<=0;
+    if(down){
+      noMoonMs+=(segEnd-t);
+      if(curStart===null)curStart=t;
+    }else if(curStart!==null){
+      intervals.push([curStart,t]);
+      curStart=null;
+    }
+  }
+  if(curStart!==null)intervals.push([curStart,tEnd.getTime()]);
+
+  var ratio=noMoonMs/totalMs;
+  if(ratio>=0.98){
+    return{status:"🌑 Celá astro noc bez Mesiaca",dur:formatDur(totalMs),ratio:1};
+  }
+  if(noMoonMs===0||!intervals.length){
+    return{status:"🌕 Mesiac nad obzorom celú noc",dur:"0 min tmy",ratio:0};
+  }
+  var bestIv=intervals[0];
+  intervals.forEach(function(iv){if((iv[1]-iv[0])>(bestIv[1]-bestIv[0]))bestIv=iv});
+  var wStart=new Date(bestIv[0]),wEnd=new Date(bestIv[1]);
+  var statusTxt;
+  if(bestIv[0]<=tStart.getTime()+step){
+    statusTxt="🌑 Tma bez Mesiaca do "+formatTime(wEnd);
+  }else if(bestIv[1]>=tEnd.getTime()-step){
+    statusTxt="🌑 Tma bez Mesiaca od "+formatTime(wStart);
+  }else{
+    statusTxt="🌑 Bez Mesiaca: "+formatTime(wStart)+" – "+formatTime(wEnd);
+  }
+  return{status:statusTxt,dur:"Spolu: "+formatDur(noMoonMs),ratio:ratio};
+}
 function haversineKm(la1,lo1,la2,lo2){
   var R=6371,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
   var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
@@ -662,10 +705,11 @@ function renderNight(){
     tabs.appendChild(btn);
   });
 
-  // KARTA 1: Astro Index + faktory + detail
+  // KARTA 1: Astro Index + faktory + spodné boxy + detail
   var scoreCard=$("scoreCard"),factorsEl=$("scoreFactors");
   scoreCard.classList.remove("card-good","card-mid");
   factorsEl.textContent="";
+  var darkRows=n.rows.filter(function(r){return r.dark||(!n.s1.night&&r.sunDown)});
   if(best){
     var c=best.avg>=65?"score-good":best.avg>=35?"score-mid":"score-bad";
     if(best.avg>=65)scoreCard.classList.add("card-good");
@@ -673,7 +717,6 @@ function renderNight(){
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     $("astroVerdict").textContent=verdict(best.avg);
-    $("bestWindowInfo").textContent="Najlepšie okno: "+formatTime(best.from)+" – "+formatTime(best.to);
 
     var avgCloud=Math.round(best.rows.reduce(function(a,r){return a+r.cloudPen},0)/best.rows.length);
     var avgMoon=Math.round(best.rows.reduce(function(a,r){return a+r.moonPen},0)/best.rows.length);
@@ -687,8 +730,17 @@ function renderNight(){
     if(avgMoon>0)addTag("-"+avgMoon+" % Mesiac",avgMoon>18?"bad":"warn");
     if(avgWind>0)addTag("-"+avgWind+" % vietor","warn");
 
-    var w0=best.rows[0].idx;
-    $("detClouds").textContent=Math.round(weather.cloud_cover_low[w0])+" / "+Math.round(weather.cloud_cover_mid[w0])+" / "+Math.round(weather.cloud_cover_high[w0])+" %";
+    var avgL=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_low[r.idx]},0)/best.rows.length);
+    var avgM=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_mid[r.idx]},0)/best.rows.length);
+    var avgH=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_high[r.idx]},0)/best.rows.length);
+    var cloudNote=(avgL<=15&&avgM<=15&&avgH<=15)?"čistá obloha":(avgL<=15&&avgM<=20&&avgH>20)?"len vysoké cirry":(avgL>35)?"nízka oblačnosť":"premenlivá";
+    $("cloudLayersSummary").textContent=avgL+" / "+avgM+" / "+avgH+" % ("+cloudNote+")";
+
+    var clearHours=darkRows.filter(function(r){return weather.cloud_cover[r.idx]<=25}).length;
+    $("bestWindowInfo").textContent=formatTime(best.from)+" – "+formatTime(best.to)+" (čistých "+clearHours+"/"+darkRows.length+" h)";
+
+    var minVisKm=Math.min.apply(null,best.rows.map(function(r){return weather.visibility[r.idx]!=null?weather.visibility[r.idx]/1000:99}));
+    $("detVis").textContent=minVisKm<99?Math.round(minVisKm)+" km":"--";
     var minSpread=Math.min.apply(null,best.rows.map(function(r){return weather.temperature_2m[r.idx]-weather.dew_point_2m[r.idx]}));
     nightContext.minSpread=minSpread;
     var maxGust=Math.max.apply(null,best.rows.map(function(r){return weather.wind_gusts_10m[r.idx]}));
@@ -700,8 +752,9 @@ function renderNight(){
   }else{
     $("astroScore").className="big-score";$("astroScore").textContent="--%";
     $("astroVerdict").textContent="Astronomická noc nenastane";
-    $("bestWindowInfo").textContent="V tomto období Slnko neklesne dostatočne hlboko pod obzor.";
-    $("detClouds").textContent="--";$("detDew").textContent="--";$("detWind").textContent="--";
+    $("cloudLayersSummary").textContent="--";
+    $("bestWindowInfo").textContent="Bez astronomickej tmy";
+    $("detVis").textContent="--";$("detDew").textContent="--";$("detWind").textContent="--";
     nightContext.minSpread=5;
   }
 
@@ -792,11 +845,12 @@ function renderNight(){
   $("twAstro").textContent=formatTime(n.s1.night)+" / "+formatTime(n.s2.nightEnd);
   updateNightTimeline();
 
-  // KARTA 4: Mesiac + SVG + hodinový graf výšky
+  // KARTA 4: Mesiac + SVG + okno tmy bez Mesiaca + 4 boxy + graf výšky
   var mid=new Date((n.s1.sunset?n.s1.sunset.getTime():n.noon.getTime()+6*36e5)+4*36e5);
   var ill=AstroMath.getMoonIllumination(mid);
+  var illPct=Math.round(ill.fraction*100);
   nightContext.moonIll=ill.fraction;
-  $("moonIllum").textContent=Math.round(ill.fraction*100)+"%";
+  $("moonIllum").textContent=illPct+"%";
   $("moonPhaseName").textContent=moonPhaseName(ill.phase);
   updateMoonSvg(ill.fraction,ill.phase);
 
@@ -810,6 +864,10 @@ function renderNight(){
     badge.className="moon-badge c-good";
     badge.textContent=(selectedNight===0?"Aktuálne pod obzorom ("+curMoonAlt+"°)":"O polnoci pod obzorom ("+curMoonAlt+"°)");
   }
+
+  var moonWin=calcMoonDarkWindow(n);
+  $("moonDarkStatus").textContent=moonWin.status;
+  $("moonDarkDur").textContent=moonWin.dur;
 
   var mt=AstroMath.getMoonTimes(new Date(n.noon.getTime()+3*36e5),currentLat,currentLon);
   $("moonRise").textContent=formatTime(mt.rise);
@@ -830,6 +888,15 @@ function renderNight(){
     col.appendChild(b);col.appendChild(l);mChart.appendChild(col);
   });
   $("moonMaxAlt").textContent="Max: "+(maxMAlt>0?"+":"")+maxMAlt+"°";
+  $("moonNightPeak").textContent=maxMAlt>0?("+"+maxMAlt+"° nad obzorom"):(maxMAlt+"° (pod obzorom)");
+
+  var impactTxt;
+  if(illPct<15||moonWin.ratio>=0.95)impactTxt="Ideálne na hmloviny & galaxie";
+  else if(moonWin.ratio>=0.35)impactTxt="Využi okno bez Mesiaca na DSO";
+  else if(illPct<45)impactTxt="Mierne ruší — DSO mimo Mesiaca";
+  else if(illPct<75)impactTxt="Silnejší jas — hviezdokopy / Ha";
+  else impactTxt="Spln — Mesiac, planéty & Ha";
+  $("moonPhotoImpact").textContent=impactTxt;
 
   updateCamCalc();
 
