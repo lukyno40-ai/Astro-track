@@ -24,12 +24,13 @@
       <div class="suggestions" id="suggestionsBox"></div>
     </div>
     <button class="btn btn-accent" id="geoBtn">📍 Moja poloha</button>
-    <button class="btn" id="pinLocBtn" title="Uloží túto lokalitu medzi rýchle voľby">📌 Pripnúť</button>
-    <a class="btn" id="lpMapLink" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener">🌌 Mapa tmy ↗</a>
+    <button class="btn" id="pinLocBtn" title="Uloží túto lokalitu medzi tvoje miesta">📌 Pripnúť</button>
+    <select id="darkSkySelect" class="search-select" aria-label="Tmavé oblasti SK a CZ">
+      <option value="">🌌 Tmavé oblasti SK/CZ ▾</option>
+    </select>
+    <a class="btn" id="lpMapLink" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener">🗺️ Mapa tmy ↗</a>
   </div>
-  <div class="presets" id="presetsBar">
-    <span class="preset-label">Lokality:</span>
-  </div>
+  <div class="presets" id="presetsBar"></div>
 </section>
 
 <section class="hero-grid">
@@ -61,28 +62,33 @@
     </div></div></div>
   </div>
 
-  <!-- KARTA 2: OBYČAJNÉ POČASIE & TEPLOTA V NOCI -->
+  <!-- KARTA 2: TEPLOTA, ROSA & TECHNIKA V NOCI -->
   <div class="card interactive" id="weatherCard">
     <div class="card-main">
       <div>
         <div class="card-label">
-          <span>🌡️ Počasie &amp; teplota v noci</span>
-          <button type="button" class="card-toggle" aria-expanded="false">▾ Priebeh</button>
+          <span>🌡️ Teplota, rosa &amp; technika v noci</span>
+          <button type="button" class="card-toggle" aria-expanded="false">▾ Priebeh &amp; tlak</button>
         </div>
         <div class="score-row" style="margin-top:10px">
           <div class="big-score" id="weatherTempRange" style="font-size:2.1rem">--° / --°</div>
           <div>
-            <div class="verdict-text" id="weatherDressVerdict">Načítavam teplotu...</div>
-            <div class="verdict-sub" id="weatherFeelsLike">Pocitovo: -- °C</div>
+            <div class="verdict-text" id="weatherGearVerdict">Načítavam podmienky pre techniku...</div>
+            <div class="verdict-sub" id="weatherThermalDrop">Tepelný spád: --</div>
           </div>
         </div>
       </div>
       <div class="astro-times">
-        <div class="time-box"><span>Stav &amp; zrážky v noci</span><strong id="weatherPrecip">--</strong></div>
-        <div class="time-box"><span>Vlhkosť &amp; vietor</span><strong id="weatherHumWind">--</strong></div>
+        <div class="time-box"><span>Optika &amp; rosný bod</span><strong id="weatherDewRisk">--</strong></div>
+        <div class="time-box"><span>Zrážky &amp; stabilita statívu</span><strong id="weatherTripod">--</strong></div>
       </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div class="drawer-grid">
+        <div class="mini-stat"><span>Barometrický tlak</span><strong id="weatherPressure">--</strong></div>
+        <div class="mini-stat"><span>Pocitové minimum</span><strong id="weatherFeelsMin">--</strong></div>
+        <div class="mini-stat"><span>Priemerná vlhkosť</span><strong id="weatherHumAvg">--</strong></div>
+      </div>
       <div style="display:flex;justify-content:space-between"><span>Vývoj teploty počas noci (18:00 – 06:00)</span><span id="tempChartRange">--</span></div>
       <div class="mini-chart" id="tempChart"></div>
     </div></div></div>
