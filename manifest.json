@@ -1,0 +1,19 @@
+{
+  "name": "Astro Track",
+  "short_name": "Astro Track",
+  "description": "Radar nočnej oblohy a podmienok na pozorovanie",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070a10",
+  "theme_color": "#070a10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
