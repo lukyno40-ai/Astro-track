@@ -50,11 +50,14 @@
           </div>
         </div>
       </div>
-      <div class="verdict-sub" id="bestWindowInfo">Hľadám najlepšie pozorovacie okno...</div>
+      <div class="astro-times">
+        <div class="time-box"><span>Oblačnosť N / S / V</span><strong id="cloudLayersSummary">--</strong></div>
+        <div class="time-box"><span>Najlepšie okno &amp; čistá tma</span><strong id="bestWindowInfo">--</strong></div>
+      </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
       <div class="drawer-grid">
-        <div class="mini-stat"><span>Nízka / Stredná / Vysoká</span><strong id="detClouds">--</strong></div>
+        <div class="mini-stat"><span>Min. dohľadnosť</span><strong id="detVis">--</strong></div>
         <div class="mini-stat"><span>Min. rezerva rosného bodu</span><strong id="detDew">--</strong></div>
         <div class="mini-stat"><span>Max. nárazy vetra</span><strong id="detWind">--</strong></div>
       </div>
@@ -143,9 +146,15 @@
           <div id="moonHorizonBadge" class="moon-badge c-good">Počítam polohu...</div>
         </div>
       </div>
+      <div class="night-status-line">
+        <span id="moonDarkStatus">Počítam okno bez Mesiaca...</span>
+        <span id="moonDarkDur" style="color:var(--muted);white-space:nowrap;flex-shrink:0">--</span>
+      </div>
       <div class="astro-times">
         <div class="time-box"><span>Východ Mesiaca</span><strong id="moonRise">--:--</strong></div>
         <div class="time-box"><span>Západ Mesiaca</span><strong id="moonSet">--:--</strong></div>
+        <div class="time-box"><span>Max. výška v noci</span><strong id="moonNightPeak">--°</strong></div>
+        <div class="time-box"><span>Vplyv na fotenie</span><strong id="moonPhotoImpact">--</strong></div>
       </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
