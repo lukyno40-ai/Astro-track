@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Astro Track SK/CZ | Podmienky na pozorovanie, Kp index a ISS</title>
-  <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"></script>
   <style>
     :root {
       --bg: #070a10;
@@ -20,7 +19,6 @@
       --aurora: #34d399;
     }
 
-    /* Červený režim pre terén (šetrí nočné videnie) */
     body.red-mode {
       --bg: #080000;
       --surface: #140202;
@@ -108,7 +106,6 @@
     body.red-mode .btn-accent { color: #000; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
-    /* Výber lokality */
     .loc-panel {
       margin: 22px 0;
       background: var(--surface);
@@ -198,7 +195,6 @@
       background: var(--surface-2);
     }
 
-    /* Hlavný prehľad noci */
     .hero-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr 1fr;
@@ -209,7 +205,6 @@
       .hero-grid { grid-template-columns: 1fr; }
     }
 
-    /* Druhý rad kariet: Polárna žiara (Kp) + ISS */
     .space-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -294,7 +289,6 @@
       font-weight: 700;
     }
 
-    /* Kp meter bar */
     .kp-bar-wrap {
       width: 100%;
       height: 8px;
@@ -310,7 +304,6 @@
       transition: width 0.4s ease;
     }
 
-    /* Prepínač dní */
     .day-tabs {
       display: flex;
       gap: 8px;
@@ -334,10 +327,9 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent);
     }
-    .day-tab-title { font-weight: 700; font-size: 0.9rem; }
+    .day-tab-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
     .day-tab-sub { font-size: 0.78rem; color: var(--muted); }
 
-    /* Hodinová astro tabuľka */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -417,7 +409,6 @@
 </header>
 
 <main class="container">
-  <!-- VÝBER LOKALITY -->
   <section class="loc-panel">
     <div class="search-bar">
       <div class="search-wrap">
@@ -441,7 +432,6 @@
     </div>
   </section>
 
-  <!-- HLAVNÉ KARTY PRE VYBRANÚ NOC -->
   <section class="hero-grid">
     <div class="card">
       <div>
@@ -470,26 +460,25 @@
     <div class="card">
       <div class="card-label">🌙 Mesiac & rušenie jasom</div>
       <div class="astro-times">
-        <div class="time-box"><span>Fáza & osvetlenie</span><strong id="moonIllum">--%</strong></div>
-        <div class="time-box"><span>Stav</span><strong id="moonPhaseName">--</strong></div>
+        <div class="time-box"><span>Osvetlenie Mesiaca</span><strong id="moonIllum">--%</strong></div>
+        <div class="time-box"><span>Fáza Mesiaca</span><strong id="moonPhaseName">--</strong></div>
         <div class="time-box"><span>Východ Mesiaca</span><strong id="moonRise">--:--</strong></div>
         <div class="time-box"><span>Západ Mesiaca</span><strong id="moonSet">--:--</strong></div>
       </div>
     </div>
   </section>
 
-  <!-- POLÁRNA ŽIARA (KP INDEX) A ISS -->
   <section class="space-grid">
     <div class="card" id="auroraCard">
       <div class="card-label">
         <span>🌌 Polárna žiara & Geomagnetická aktivita (NOAA)</span>
-        <span id="kpUpdated" style="font-weight:400; font-size:0.72rem;">Live</span>
+        <span style="font-weight:400; font-size:0.72rem;">Live</span>
       </div>
       <div class="score-row">
         <div class="big-score" id="kpCurrent" style="font-size:2.4rem;">Kp --</div>
         <div>
           <div class="verdict-text" id="kpStatus">Načítavam slnečný vietor...</div>
-          <div class="verdict-sub" id="kpForecastMax">Max. predpoveď (48h): --</div>
+          <div class="verdict-sub" id="kpForecastMax">Max. predpoveď: --</div>
         </div>
       </div>
       <div class="kp-bar-wrap">
@@ -519,10 +508,8 @@
     </div>
   </section>
 
-  <!-- PREPÍNAČ DNÍ -->
   <div class="day-tabs" id="dayTabs"></div>
 
-  <!-- HODINOVÝ ROZPIS -->
   <div class="table-wrap">
     <table>
       <thead>
@@ -543,7 +530,6 @@
     </table>
   </div>
 
-  <!-- SPODNÁ SEKCIA: ÚKAZY A METODIKA -->
   <section class="bottom-grid">
     <div class="card">
       <div class="card-label">☄️ Hlavné meteorické roje v roku</div>
@@ -562,331 +548,26 @@
 </main>
 
 <footer>
-  Astro Track SK/CZ • Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS • Výpočty: SunCalc
+  Astro Track SK/CZ • Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS • Vstavané astronomické výpočty
 </footer>
 
 <script>
-  // Načítanie lokality z URL parametrov (?lat=...&lon=...&name=...) ak existujú
-  const urlParams = new URLSearchParams(window.location.search);
-  let currentLat = parseFloat(urlParams.get("lat")) || 48.912;
-  let currentLon = parseFloat(urlParams.get("lon")) || 18.636;
-  let currentName = urlParams.get("name") || "Kľačno / Malá Fatra";
-  let weatherData = null;
-  let selectedNightIndex = 0;
+  // === VSTAVANÁ ASTRONOMICKÁ KNIŽNICA (bez závislosti na externom CDN) ===
+  const AstroMath = (() => {
+    const rad = Math.PI / 180;
+    const dayMs = 86400000;
+    const J1970 = 2440588;
+    const J2000 = 2451545;
+    const e = rad * 23.4397;
 
-  const METEOR_SHOWERS = [
-    { name: "Kvadrantidy", peak: "3. – 4. január", zhr: "110/hod", month: 1, day: 4 },
-    { name: "Lyridy", peak: "22. – 23. apríl", zhr: "18/hod", month: 4, day: 22 },
-    { name: "Eta Akvaridy", peak: "5. – 6. máj", zhr: "50/hod", month: 5, day: 6 },
-    { name: "Perzeidy", peak: "12. – 13. august", zhr: "100/hod", month: 8, day: 12 },
-    { name: "Orionidy", peak: "21. – 22. október", zhr: "20/hod", month: 10, day: 21 },
-    { name: "Leonidy", peak: "17. – 18. november", zhr: "15/hod", month: 11, day: 17 },
-    { name: "Geminidy", peak: "13. – 14. december", zhr: "150/hod", month: 12, day: 14 }
-  ];
+    function toJulian(date) { return date.valueOf() / dayMs - 0.5 + J1970; }
+    function fromJulian(j) { return new Date((j + 0.5 - J1970) * dayMs); }
+    function toDays(date) { return toJulian(date) - J2000; }
 
-  // Červený režim
-  document.getElementById("redModeBtn").onclick = () => {
-    document.body.classList.toggle("red-mode");
-    const isRed = document.body.classList.contains("red-mode");
-    document.getElementById("redModeBtn").textContent = isRed ? "🔵 Štandardný tmavý režim" : "🔴 Nočný červený režim";
-  };
+    function rightAscension(l, b) { return Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)); }
+    function declination(l, b) { return Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)); }
+    function azimuth(H, phi, dec) { return Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)); }
+    function altitude(H, phi, dec) { return Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)); }
+    function siderealTime(d, lw) { return rad * (280.16 + 360.9856235 * d) - lw; }
 
-  // Prednastavené lokality
-  document.querySelectorAll(".presets .chip").forEach(chip => {
-    chip.onclick = () => {
-      document.querySelectorAll(".presets .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      setLocation(parseFloat(chip.dataset.lat), parseFloat(chip.dataset.lon), chip.dataset.name);
-    };
-  });
-
-  // GPS poloha
-  document.getElementById("geoBtn").onclick = () => {
-    if (!navigator.geolocation) {
-      alert("Prehliadač nepodporuje GPS polohu.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        document.querySelectorAll(".presets .chip").forEach(c => c.classList.remove("active"));
-        setLocation(pos.coords.latitude, pos.coords.longitude, `Moja GPS poloha (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`);
-      },
-      () => alert("Nepodarilo sa získať polohu. Povoľ prístup k polohe v prehliadači.")
-    );
-  };
-
-  // Vyhľadávanie miest SK/CZ cez Open-Meteo Geocoding
-  let searchTimer = null;
-  const cityInput = document.getElementById("cityInput");
-  const sugBox = document.getElementById("suggestionsBox");
-
-  cityInput.oninput = () => {
-    clearTimeout(searchTimer);
-    const q = cityInput.value.trim();
-    if (q.length < 2) {
-      sugBox.classList.remove("open");
-      return;
-    }
-    searchTimer = setTimeout(async () => {
-      try {
-        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=sk&format=json`);
-        const data = await res.json();
-        const filtered = (data.results || []).filter(r => r.country_code === "SK" || r.country_code === "CZ");
-        if (filtered.length === 0) {
-          sugBox.innerHTML = `<div class="sug-item" style="color:var(--muted)">Žiadna obec v SK/CZ sa nenašla.</div>`;
-        } else {
-          sugBox.innerHTML = filtered.map(r => {
-            const label = `${r.name}${r.admin1 ? ", " + r.admin1 : ""} (${r.country_code})`;
-            return `<div class="sug-item" onclick="selectCity(${r.latitude}, ${r.longitude}, '${label.replace(/'/g, "")}')">${label}</div>`;
-          }).join("");
-        }
-        sugBox.classList.add("open");
-      } catch (e) {}
-    }, 300);
-  };
-
-  window.selectCity = (lat, lon, name) => {
-    cityInput.value = name;
-    sugBox.classList.remove("open");
-    document.querySelectorAll(".presets .chip").forEach(c => c.classList.remove("active"));
-    setLocation(lat, lon, name);
-  };
-
-  document.addEventListener("click", e => {
-    if (!e.target.closest(".search-wrap")) sugBox.classList.remove("open");
-  });
-
-  function formatTime(dateObj) {
-    if (!dateObj || isNaN(dateObj.getTime())) return "--:--";
-    return dateObj.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
-  }
-
-  function getMoonPhaseName(phase) {
-    if (phase < 0.03 || phase > 0.97) return "Nov (ideálne)";
-    if (phase < 0.22) return "Dorastajúci kosáčik";
-    if (phase < 0.28) return "Prvá štvrť";
-    if (phase < 0.47) return "Dorastajúci Mesiac";
-    if (phase < 0.53) return "Spln (ruší jasom)";
-    if (phase < 0.72) return "Cúvajúci Mesiac";
-    if (phase < 0.78) return "Posledná štvrť";
-    return "Cúvajúci kosáčik";
-  }
-
-  // Haversinov vzorec na vzdialenosť v km
-  function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) ** 2 +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) ** 2;
-    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-  }
-
-  // Načítanie živého Kp indexu z NOAA
-  async function loadAuroraData() {
-    try {
-      const [liveRes, fcRes] = await Promise.all([
-        fetch("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"),
-        fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")
-      ]);
-      const liveData = await liveRes.json();
-      const fcData = await fcRes.json();
-
-      const latest = liveData[liveData.length - 1];
-      const kp = parseFloat(latest.kp_index || latest.estimated_kp || 0);
-
-      // Predpoveď max Kp na najbližších 48h (preskočíme hlavičku poľa)
-      let maxFc = kp;
-      for (let i = 1; i < fcData.length; i++) {
-        const val = parseFloat(fcData[i][1]);
-        if (!isNaN(val) && val > maxFc) maxFc = val;
-      }
-
-      const kpEl = document.getElementById("kpCurrent");
-      const statusEl = document.getElementById("kpStatus");
-      const barEl = document.getElementById("kpBar");
-      const cardEl = document.getElementById("auroraCard");
-
-      kpEl.textContent = `Kp ${kp.toFixed(1)}`;
-      document.getElementById("kpForecastMax").textContent = `Max. predpoveď (najbližšie dni): Kp ${maxFc.toFixed(1)}`;
-      barEl.style.width = `${Math.min(100, (kp / 9) * 100)}%`;
-
-      if (kp >= 7.0) {
-        kpEl.className = "big-score score-good";
-        barEl.style.background = "var(--aurora)";
-        statusEl.textContent = "🚨 SILNÁ BÚRKA (G3+): Vysoká šanca vidieť žiaru aj voľným okom!";
-        cardEl.classList.add("card-aurora-alert");
-      } else if (kp >= 5.5) {
-        kpEl.className = "big-score score-mid";
-        barEl.style.background = "var(--mid)";
-        statusEl.textContent = "📸 Zvýšená aktivita: Sleduj severný obzor na dlhú expozíciu!";
-        cardEl.classList.add("card-aurora-alert");
-      } else {
-        kpEl.className = "big-score";
-        barEl.style.background = "var(--accent)";
-        statusEl.textContent = "Pokojná magnetosféra (bez polárnej žiary v SK/CZ)";
-        cardEl.classList.remove("card-aurora-alert");
-      }
-    } catch (e) {
-      document.getElementById("kpStatus").textContent = "NOAA dáta dočasne nedostupné.";
-    }
-  }
-
-  // Živá poloha ISS
-  async function loadIssData() {
-    try {
-      const res = await fetch("https://api.wheretheiss.at/v1/satellites/25544");
-      const data = await res.json();
-      const dist = haversineKm(currentLat, currentLon, data.latitude, data.longitude);
-      document.getElementById("issDist").textContent = `${dist.toLocaleString("sk-SK")} km`;
-      document.getElementById("issAlt").textContent = `${Math.round(data.altitude)} km • ${Math.round(data.velocity).toLocaleString("sk-SK")} km/h`;
-      document.getElementById("issCoords").textContent = `Aktuálne nad: ${data.latitude.toFixed(1)}°, ${data.longitude.toFixed(1)}° (${data.visibility === "daylight" ? "na Slnku" : "v tieni Zeme"})`;
-    } catch (e) {
-      document.getElementById("issCoords").textContent = "Telemetria ISS momentálne nedostupná.";
-    }
-  }
-
-  function calcHourlyAstroScore(low, mid, high, gusts, dateObj, lat, lon) {
-    const cloudPenalty = (low * 0.65) + (mid * 0.45) + (high * 0.25);
-    let score = 100 - cloudPenalty;
-
-    if (gusts > 20) score -= Math.min(20, (gusts - 20) * 0.8);
-
-    const moonPos = SunCalc.getMoonPosition(dateObj, lat, lon);
-    if (moonPos.altitude > 0) {
-      const moonIllum = SunCalc.getMoonIllumination(dateObj).fraction;
-      const altFactor = Math.min(1, moonPos.altitude / (Math.PI / 4));
-      score -= moonIllum * 32 * altFactor;
-    }
-
-    return Math.max(0, Math.min(100, Math.round(score)));
-  }
-
-  async function setLocation(lat, lon, name) {
-    currentLat = lat;
-    currentLon = lon;
-    currentName = name;
-    selectedNightIndex = 0;
-
-    // Uložíme súradnice do URL adresy, aby sa dal odkaz zdieľať
-    const newUrl = `${window.location.pathname}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&name=${encodeURIComponent(name)}`;
-    window.history.replaceState({}, "", newUrl);
-
-    document.getElementById("locHeader").textContent = `📍 ${name} (${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E)`;
-    document.getElementById("lpMapLink").href = `https://www.lightpollutionmap.info/#zoom=10&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
-    document.getElementById("issPassLink").href = `https://www.heavens-above.com/PassSummary.aspx?satid=25544&lat=${lat.toFixed(4)}&lng=${lon.toFixed(4)}&alt=300&tz=CET`;
-    document.getElementById("starlinkLink").href = `https://www.heavens-above.com/main.aspx?lat=${lat.toFixed(4)}&lng=${lon.toFixed(4)}&alt=300&tz=CET`;
-
-    loadIssData();
-
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,dew_point_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_gusts_10m&timezone=Europe%2FBratislava&forecast_days=6`;
-
-    try {
-      const res = await fetch(url);
-      weatherData = await res.json();
-      renderDayTabs();
-      renderSelectedNight();
-    } catch (e) {
-      document.getElementById("hourlyBody").innerHTML = `<tr><td colspan="8" style="color:var(--bad); padding:20px;">Chyba pri sťahovaní meteo dát.</td></tr>`;
-    }
-  }
-
-  function getNights() {
-    if (!weatherData || !weatherData.hourly) return [];
-    const h = weatherData.hourly;
-    const nights = [];
-
-    for (let d = 0; d < 5; d++) {
-      const baseDate = new Date();
-      baseDate.setDate(baseDate.getDate() + d);
-      const dayStr = baseDate.toISOString().slice(0, 10);
-
-      const nextDate = new Date(baseDate);
-      nextDate.setDate(nextDate.getDate() + 1);
-      const nextDayStr = nextDate.toISOString().slice(0, 10);
-
-      const rows = [];
-      for (let i = 0; i < h.time.length; i++) {
-        const t = h.time[i];
-        const hour = parseInt(t.slice(11, 13), 10);
-        if ((t.startsWith(dayStr) && hour >= 18) || (t.startsWith(nextDayStr) && hour <= 6)) {
-          const dt = new Date(t);
-          const score = calcHourlyAstroScore(
-            h.cloud_cover_low[i],
-            h.cloud_cover_mid[i],
-            h.cloud_cover_high[i],
-            h.wind_gusts_10m[i],
-            dt,
-            currentLat,
-            currentLon
-          );
-          rows.push({
-            timeStr: t.slice(11, 16),
-            dateObj: dt,
-            score,
-            cloud: h.cloud_cover[i],
-            low: h.cloud_cover_low[i],
-            mid: h.cloud_cover_mid[i],
-            high: h.cloud_cover_high[i],
-            temp: h.temperature_2m[i],
-            dew: h.dew_point_2m[i],
-            wind: h.wind_speed_10m[i],
-            gusts: h.wind_gusts_10m[i],
-            visKm: Math.round((h.visibility[i] || 0) / 1000)
-          });
-        }
-      }
-
-      if (rows.length > 0) {
-        const coreNight = rows.filter(r => {
-          const hr = r.dateObj.getHours();
-          return hr >= 21 || hr <= 3;
-        });
-        const avgScore = coreNight.length
-          ? Math.round(coreNight.reduce((acc, r) => acc + r.score, 0) / coreNight.length)
-          : Math.round(rows.reduce((acc, r) => acc + r.score, 0) / rows.length);
-
-        nights.push({
-          dateObj: baseDate,
-          label: d === 0 ? "Dnes v noci" : d === 1 ? "Zajtra v noci" : baseDate.toLocaleDateString("sk-SK", { weekday: "short", day: "numeric", month: "numeric" }),
-          avgScore,
-          rows
-        });
-      }
-    }
-    return nights;
-  }
-
-  function renderDayTabs() {
-    const nights = getNights();
-    const container = document.getElementById("dayTabs");
-    container.innerHTML = nights.map((n, idx) => {
-      const cls = n.avgScore >= 70 ? "score-good" : n.avgScore >= 40 ? "score-mid" : "score-bad";
-      return `
-        <button class="day-tab ${idx === selectedNightIndex ? "active" : ""}" onclick="selectNight(${idx})">
-          <div class="day-tab-title">${n.label}</div>
-          <div class="day-tab-sub">Astro index: <strong class="${cls}">${n.avgScore}%</strong></div>
-        </button>
-      `;
-    }).join("");
-  }
-
-  window.selectNight = (idx) => {
-    selectedNightIndex = idx;
-    renderDayTabs();
-    renderSelectedNight();
-  };
-
-  function renderSelectedNight() {
-    const nights = getNights();
-    const night = nights[selectedNightIndex];
-    if (!night) return;
-
-    const scoreEl = document.getElementById("astroScore");
-    scoreEl.textContent = `${night.avgScore}%`;
-    scoreEl.className = "big-score " + (night.avgScore >= 70 ? "score-good" : night.avgScore >= 40 ? "score-mid" : "score-bad");
-
-    let verdict = "Nevhodné na pozorovanie";
-    if (night.avgScore >= 80) verdict = "Špičková astro noc, baľ techniku!";
-    else if (night.avgScore >= 65) verdict = "Dobré podmienky (možná riedka oblačnosť / Mesiac)";
+    function solarMean
