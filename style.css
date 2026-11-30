@@ -41,10 +41,12 @@ body.red-mode .btn-accent{color:#000}
 .btn-sm{padding:5px 10px;font-size:.8rem}
 
 .loc-panel{margin:20px 0 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.search-bar{display:flex;gap:10px;flex-wrap:wrap}
+.search-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .search-wrap{flex:1;min-width:240px;position:relative}
 input[type=text],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:.95rem;font-family:inherit}
 input[type=number],select{padding:7px 10px;font-size:.88rem}
+.search-select{width:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:8px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.15s}
+.search-select:hover{background:var(--surface-2);border-color:var(--accent)}
 .suggestions{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;z-index:40;max-height:240px;overflow-y:auto;display:none;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .suggestions.open{display:block}
 .sug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:.9rem}
@@ -52,6 +54,7 @@ input[type=number],select{padding:7px 10px;font-size:.88rem}
 .sug-item:hover{background:rgba(56,189,248,.12)}
 .presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .preset-label{font-size:.76rem;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:4px}
+.preset-empty{font-size:.8rem;color:var(--muted)}
 .chip{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:4px 11px;border-radius:999px;font-size:.82rem;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
 .chip:hover,.chip.active{border-color:var(--accent);color:var(--text);background:var(--surface-2)}
 .chip-del{font-size:.95rem;line-height:1;opacity:.65;padding:0 2px;border-radius:50%}
@@ -133,7 +136,7 @@ body.red-mode .moon-svg{filter:none}
 .astro-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.86rem}
 .time-box{background:var(--bg);border:1px solid var(--border);padding:8px 10px;border-radius:8px}
 .time-box span{display:block;font-size:.72rem;color:var(--muted)}
-.time-box strong{font-size:.95rem;font-weight:700}
+.time-box strong{font-size:.92rem;font-weight:700}
 
 .kp-bar-wrap{width:100%;height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
 .kp-bar-fill{height:100%;width:0;background:var(--good);transition:width .4s ease}
