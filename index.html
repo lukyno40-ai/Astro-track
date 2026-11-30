@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Astro Track — Radar nočnej oblohy</title>
 <style>
-:root{--bg:#070a10;--surface:#0f1522;--surface-2:#161f32;--border:#23304a;--text:#e2e8f0;--muted:#8b9bb4;--accent:#38bdf8;--good:#10b981;--mid:#f59e0b;--bad:#ef4444;--aurora:#34d399}
-body.red-mode{--bg:#080000;--surface:#140202;--surface-2:#220404;--border:#450a0a;--text:#f87171;--muted:#b91c1c;--accent:#ef4444;--good:#dc2626;--mid:#b91c1c;--bad:#b91c1c;--aurora:#ef4444}
+:root{
+  --bg:#070a10;--surface:#0f1522;--surface-2:#161f32;--border:#23304a;
+  --text:#e2e8f0;--muted:#8b9bb4;--accent:#38bdf8;--good:#10b981;--mid:#f59e0b;--bad:#ef4444;--aurora:#34d399;
+  --moon-lit:#e2e8f0;--spot:rgba(56,189,248,.14)
+}
+body.red-mode{
+  --bg:#080000;--surface:#140202;--surface-2:#220404;--border:#450a0a;
+  --text:#f87171;--muted:#b91c1c;--accent:#ef4444;--good:#dc2626;--mid:#b91c1c;--bad:#991b1b;--aurora:#ef4444;
+  --moon-lit:#ef4444;--spot:rgba(239,68,68,.16)
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:60px;transition:background .25s,color .25s}
 header{background:rgba(7,10,16,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
@@ -18,12 +26,15 @@ body.red-mode header{background:rgba(8,0,0,.96)}
 .logo-sub{font-size:.72rem;letter-spacing:.08em;color:var(--muted);margin-top:3px;font-weight:500}
 .header-actions{grid-column:3;justify-self:end}
 @media(max-width:680px){.topbar{grid-template-columns:1fr;text-align:center}.brand-center{grid-column:1}.header-actions{grid-column:1;justify-self:center}}
+
 .btn{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 13px;border-radius:8px;cursor:pointer;font-size:.86rem;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-.btn:hover{background:var(--surface-2);border-color:var(--accent)}
-.btn:focus-visible,.chip:focus-visible,.day-tab:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:hover:not(:disabled){background:var(--surface-2);border-color:var(--accent)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.day-tab:focus-visible,input:focus-visible,.card-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn-accent{background:var(--accent);color:#05080f;border-color:var(--accent);font-weight:700}
 body.red-mode .btn-accent{color:#000}
 .btn-sm{padding:5px 10px;font-size:.8rem}
+
 .loc-panel{margin:22px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .search-bar{display:flex;gap:10px;flex-wrap:wrap}
 .search-wrap{flex:1;min-width:240px;position:relative}
@@ -35,32 +46,121 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);
 .sug-item:hover{background:rgba(56,189,248,.12)}
 .presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .preset-label{font-size:.76rem;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:4px}
-.chip{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:4px 11px;border-radius:999px;font-size:.82rem;cursor:pointer;transition:.15s}
+.chip{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:4px 11px;border-radius:999px;font-size:.82rem;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
 .chip:hover,.chip.active{border-color:var(--accent);color:var(--text);background:var(--surface-2)}
-.hero-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-bottom:16px}
-.space-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.chip-del{font-size:.95rem;line-height:1;opacity:.65;padding:0 2px;border-radius:50%}
+.chip-del:hover{opacity:1;color:var(--bad)}
+
+.hero-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+.space-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;align-items:start}
+@media(max-width:940px){.hero-grid{grid-template-columns:1fr}}
 @media(max-width:820px){.space-grid{grid-template-columns:1fr}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.card-aurora-alert{border-color:var(--aurora);box-shadow:0 0 24px rgba(52,211,153,.15)}
-.card-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.score-row{display:flex;align-items:baseline;gap:14px}
-.big-score{font-size:3rem;font-weight:900;line-height:1}
+
+/* Dynamické karty */
+.card{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  transition:border-color .25s,box-shadow .25s,transform .2s
+}
+.card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),var(--spot),transparent 70%)
+}
+.card:hover::before{opacity:1}
+.card.interactive{cursor:pointer}
+.card.interactive:hover{border-color:rgba(56,189,248,.45)}
+body.red-mode .card.interactive:hover{border-color:rgba(239,68,68,.55)}
+
+.card-good{border-color:rgba(16,185,129,.45);box-shadow:0 0 24px rgba(16,185,129,.07)}
+.card-mid{border-color:rgba(245,158,11,.35)}
+.card-aurora-alert{border-color:var(--aurora);box-shadow:0 0 24px rgba(52,211,153,.16)}
+.card-iss-near{border-color:var(--accent);box-shadow:0 0 24px rgba(56,189,248,.16)}
+body.red-mode .card-good,body.red-mode .card-mid,body.red-mode .card-aurora-alert,body.red-mode .card-iss-near{
+  border-color:var(--accent);box-shadow:none
+}
+
+.card-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-toggle{
+  background:var(--bg);border:1px solid var(--border);color:var(--muted);
+  border-radius:6px;padding:2px 8px;font-size:.7rem;font-weight:700;cursor:pointer;
+  letter-spacing:.04em;text-transform:uppercase;transition:.15s;flex-shrink:0
+}
+.card:hover .card-toggle,.card.expanded .card-toggle{border-color:var(--accent);color:var(--text)}
+
+.score-row{display:flex;align-items:center;gap:14px}
+.big-score{font-size:2.9rem;font-weight:900;line-height:1}
 .score-good{color:var(--good)}.score-mid{color:var(--mid)}.score-bad{color:var(--bad)}
 .verdict-text{font-size:.95rem;font-weight:600}
-.verdict-sub{font-size:.83rem;color:var(--muted)}
-.astro-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.88rem}
-.time-box{background:var(--bg);border:1px solid var(--border);padding:8px 10px;border-radius:8px}
-.time-box span{display:block;font-size:.74rem;color:var(--muted)}
-.time-box strong{font-size:1rem;font-weight:700}
+.verdict-sub{font-size:.82rem;color:var(--muted)}
+
+.factor-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.factor-tag{font-size:.74rem;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-weight:600}
+.factor-tag.warn{color:#fcd34d;border-color:rgba(245,158,11,.35)}
+.factor-tag.bad{color:#fca5a5;border-color:rgba(239,68,68,.35)}
+.factor-tag.ok{color:#6ee7b7;border-color:rgba(16,185,129,.35)}
+body.red-mode .factor-tag{color:var(--text);border-color:var(--border)}
+
+/* Časová os noci */
+.night-bar-wrap{display:flex;flex-direction:column;gap:5px}
+.night-bar{position:relative;height:10px;background:var(--bg);border:1px solid var(--border);border-radius:999px;overflow:visible}
+.night-seg-twilight{position:absolute;top:0;bottom:0;background:rgba(56,189,248,.22);border-radius:999px}
+.night-seg-dark{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.42);border-radius:4px}
+body.red-mode .night-seg-twilight{background:rgba(239,68,68,.18)}
+body.red-mode .night-seg-dark{background:rgba(239,68,68,.5)}
+.night-now-dot{
+  position:absolute;top:50%;width:12px;height:12px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--bg);transform:translate(-50%,-50%);
+  box-shadow:0 0 8px var(--accent);z-index:2
+}
+.night-status-line{font-size:.78rem;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+
+/* Mesiac header s SVG */
+.moon-head{display:flex;align-items:center;gap:12px}
+.moon-svg{width:44px;height:44px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(226,232,240,.15))}
+body.red-mode .moon-svg{filter:none}
+.moon-badge{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:5px;font-weight:700;margin-top:2px}
+
+.astro-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.86rem}
+.time-box{background:var(--bg);border:1px solid var(--border);padding:7px 10px;border-radius:8px}
+.time-box span{display:block;font-size:.72rem;color:var(--muted)}
+.time-box strong{font-size:.96rem;font-weight:700}
+
 .kp-bar-wrap{width:100%;height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
 .kp-bar-fill{height:100%;width:0;background:var(--good);transition:width .4s ease}
+
+/* Rozbaľovacie detaily (Accordion) */
+.card-drawer{
+  display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease,margin-top .28s ease;
+  margin-top:-12px
+}
+.card.expanded .card-drawer{grid-template-rows:1fr;margin-top:2px}
+.card-drawer-inner{overflow:hidden}
+.drawer-box{
+  border-top:1px solid var(--border);padding-top:12px;
+  display:flex;flex-direction:column;gap:8px;font-size:.8rem;color:var(--muted)
+}
+.drawer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini-stat{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 8px}
+.mini-stat span{display:block;font-size:.68rem;color:var(--muted)}
+.mini-stat strong{font-size:.84rem;color:var(--text)}
+
+/* Mini stĺpcové grafy v detailoch */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:62px;padding:6px 4px 2px;background:var(--bg);border:1px solid var(--border);border-radius:8px;position:relative}
+.mini-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:2px}
+.mini-bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;background:var(--accent);transition:height .3s}
+.mini-bar.below{background:rgba(139,155,180,.25)}
+.mini-bar.high{background:var(--mid)}
+.mini-bar.storm{background:var(--good)}
+.mini-bar-lbl{font-size:.62rem;color:var(--muted);line-height:1}
+
 .day-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
 .day-tab{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 14px;border-radius:10px;cursor:pointer;min-width:125px;text-align:left;font:inherit;transition:.15s}
 .day-tab:hover{border-color:var(--accent)}
 .day-tab.active{background:var(--surface-2);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .day-tab-title{font-weight:700;font-size:.9rem}
 .day-tab-sub{font-size:.78rem;color:var(--muted)}
+
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.88rem;text-align:center}
 th{background:var(--surface-2);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;padding:12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -72,13 +172,14 @@ tr.dim td{opacity:.45}
 .c-mid{background:rgba(245,158,11,.16);color:#fcd34d}
 .c-bad{background:rgba(239,68,68,.16);color:#fca5a5}
 body.red-mode .pill{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
 @media(max-width:760px){.bottom-grid{grid-template-columns:1fr}}
 .event-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.88rem}
 .event-item:last-child{border-bottom:none}
 .event-item.next{color:var(--accent);font-weight:700}
 footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.card::before{display:none}}
 </style>
 </head>
 <body>
@@ -91,71 +192,138 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
 <section class="loc-panel">
   <div class="search-bar">
     <div class="search-wrap">
-      <input type="text" id="cityInput" placeholder="Zadaj obec alebo mesto (napr. Prievidza, Hriňová, Brno)..." autocomplete="off" />
+      <input type="text" id="cityInput" placeholder="Zadaj obec alebo mesto (napr. Kľačno, Prievidza, Hriňová, Brno)..." autocomplete="off" />
       <div class="suggestions" id="suggestionsBox"></div>
     </div>
     <button class="btn btn-accent" id="geoBtn">📍 Moja poloha</button>
+    <button class="btn" id="pinLocBtn" title="Uloží túto lokalitu medzi rýchle voľby">📌 Pripnúť</button>
     <a class="btn" id="lpMapLink" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener">🌌 Mapa tmy ↗</a>
   </div>
-  <div class="presets">
-    <span class="preset-label">Tmavá obloha &amp; lokality:</span>
-    <div class="chip" tabindex="0" data-lat="49.18" data-lon="19.03" data-name="Malá Fatra (Vrátna)">Malá Fatra</div>
-    <div class="chip" tabindex="0" data-lat="48.575" data-lon="19.528" data-name="Hriňová / Poľana">Hriňová / Poľana</div>
-    <div class="chip" tabindex="0" data-lat="49.045" data-lon="22.256" data-name="Poloniny (SK)">Poloniny (SK)</div>
-    <div class="chip" tabindex="0" data-lat="48.884" data-lon="19.124" data-name="Veľká Fatra (SK)">Veľká Fatra (SK)</div>
-    <div class="chip" tabindex="0" data-lat="48.774" data-lon="19.988" data-name="Muránska planina">Muránska planina</div>
-    <div class="chip" tabindex="0" data-lat="49.493" data-lon="18.431" data-name="Beskydy (CZ/SK)">Beskydy (CZ/SK)</div>
-    <div class="chip" tabindex="0" data-lat="50.818" data-lon="15.356" data-name="Jizerky (CZ)">Jizerky (CZ)</div>
-    <div class="chip" tabindex="0" data-lat="49.992" data-lon="13.232" data-name="Manětín (CZ)">Manětín (CZ)</div>
+  <div class="presets" id="presetsBar">
+    <span class="preset-label">Lokality:</span>
   </div>
 </section>
 
 <section class="hero-grid">
-  <div class="card">
+  <!-- KARTA 1: ASTRO INDEX -->
+  <div class="card interactive" id="scoreCard" data-card="score">
     <div>
-      <div class="card-label" id="locHeader">Načítavam lokalitu...</div>
+      <div class="card-label">
+        <span id="locHeader">Načítavam lokalitu...</span>
+        <button type="button" class="card-toggle" aria-expanded="false">▾ Detail</button>
+      </div>
       <div class="score-row" style="margin-top:8px">
         <div class="big-score" id="astroScore">--%</div>
-        <div><div class="verdict-text" id="astroVerdict">Počítam podmienky...</div><div class="verdict-sub">Model ECMWF / ICON (Open-Meteo)</div></div>
+        <div>
+          <div class="verdict-text" id="astroVerdict">Počítam podmienky...</div>
+          <div class="factor-strip" id="scoreFactors"></div>
+        </div>
       </div>
     </div>
     <div class="verdict-sub" id="bestWindowInfo">Hľadám najlepšie pozorovacie okno...</div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div class="drawer-grid">
+        <div class="mini-stat"><span>Nízka / Stredná / Vysoká</span><strong id="detClouds">--</strong></div>
+        <div class="mini-stat"><span>Min. rezerva rosného bodu</span><strong id="detDew">--</strong></div>
+        <div class="mini-stat"><span>Max. nárazy vetra</span><strong id="detWind">--</strong></div>
+      </div>
+      <div id="detAdvice" style="color:var(--text)">Čakám na meteorologický model ECMWF / ICON...</div>
+    </div></div></div>
   </div>
-  <div class="card">
-    <div class="card-label">🌑 Astronomická noc (skutočná tma)</div>
+
+  <!-- KARTA 2: ASTRONOMICKÁ NOC -->
+  <div class="card interactive" id="nightCard" data-card="night">
+    <div class="card-label">
+      <span>🌑 Astronomická noc (skutočná tma)</span>
+      <button type="button" class="card-toggle" aria-expanded="false">▾ Súmraky</button>
+    </div>
+    <div class="night-bar-wrap">
+      <div class="night-status-line"><span id="nightCountdown">Počítam priebeh noci...</span><span id="nightDuration">--</span></div>
+      <div class="night-bar" id="nightBar">
+        <div class="night-seg-twilight" id="segTwilight" style="left:0;width:100%"></div>
+        <div class="night-seg-dark" id="segDark" style="left:20%;width:60%"></div>
+        <div class="night-now-dot" id="nightNowDot" style="display:none"></div>
+      </div>
+    </div>
     <div class="astro-times">
       <div class="time-box"><span>Západ Slnka</span><strong id="sunSet">--:--</strong></div>
       <div class="time-box"><span>Začiatok astro noci (-18°)</span><strong id="astroDusk">--:--</strong></div>
       <div class="time-box"><span>Koniec astro noci (-18°)</span><strong id="astroDawn">--:--</strong></div>
       <div class="time-box"><span>Východ Slnka</span><strong id="sunRise">--:--</strong></div>
     </div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div class="drawer-grid">
+        <div class="mini-stat"><span>Občiansky (-6°)</span><strong id="twCivil">--:-- / --:--</strong></div>
+        <div class="mini-stat"><span>Nautický (-12°)</span><strong id="twNaut">--:-- / --:--</strong></div>
+        <div class="mini-stat"><span>Astronomický (-18°)</span><strong id="twAstro">--:-- / --:--</strong></div>
+      </div>
+      <div>Skutočná tma pre hmloviny a galaxie nastáva až po -18°, kedy Slnko prestane osvetľovať hornú atmosféru.</div>
+    </div></div></div>
   </div>
-  <div class="card">
-    <div class="card-label">🌙 Mesiac &amp; rušenie jasom</div>
+
+  <!-- KARTA 3: MESIAC -->
+  <div class="card interactive" id="moonCard" data-card="moon">
+    <div class="card-label">
+      <span>🌙 Mesiac &amp; rušenie jasom</span>
+      <button type="button" class="card-toggle" aria-expanded="false">▾ Výška v noci</button>
+    </div>
+    <div class="moon-head">
+      <svg class="moon-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+        <path id="moonLitPath" fill="var(--moon-lit)" d=""/>
+      </svg>
+      <div>
+        <div class="verdict-text"><span id="moonIllum">--%</span> &bull; <span id="moonPhaseName">--</span></div>
+        <div id="moonHorizonBadge" class="moon-badge c-good">Počítam polohu...</div>
+      </div>
+    </div>
     <div class="astro-times">
-      <div class="time-box"><span>Osvetlenie Mesiaca</span><strong id="moonIllum">--%</strong></div>
-      <div class="time-box"><span>Fáza Mesiaca</span><strong id="moonPhaseName">--</strong></div>
       <div class="time-box"><span>Východ Mesiaca</span><strong id="moonRise">--:--</strong></div>
       <div class="time-box"><span>Západ Mesiaca</span><strong id="moonSet">--:--</strong></div>
     </div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div style="display:flex;justify-content:space-between"><span>Výška Mesiaca nad obzorom (18:00 – 06:00)</span><span id="moonMaxAlt">Max: --°</span></div>
+      <div class="mini-chart" id="moonChart"></div>
+    </div></div></div>
   </div>
 </section>
 
 <section class="space-grid">
-  <div class="card" id="auroraCard">
-    <div class="card-label"><span>🌌 Polárna žiara &amp; geomagnetická aktivita (NOAA)</span><span style="font-weight:400;font-size:.72rem">Live</span></div>
+  <!-- KARTA 4: POLÁRNA ŽIARA -->
+  <div class="card interactive" id="auroraCard" data-card="aurora">
+    <div class="card-label">
+      <span>🌌 Polárna žiara &amp; geomagnetická aktivita (NOAA)</span>
+      <button type="button" class="card-toggle" aria-expanded="false">▾ 48h graf</button>
+    </div>
     <div class="score-row">
       <div class="big-score" id="kpCurrent" style="font-size:2.4rem">Kp --</div>
       <div><div class="verdict-text" id="kpStatus">Načítavam slnečný vietor...</div><div class="verdict-sub" id="kpForecastMax">Max. predpoveď: --</div></div>
     </div>
     <div class="kp-bar-wrap"><div class="kp-bar-fill" id="kpBar"></div></div>
-    <div class="verdict-sub" style="font-size:.78rem">Pre strednú Európu (~48–50° s. š.) začína šanca na fotenie polárnej žiary pri <strong>Kp &ge; 6.0</strong> (G2 búrka), voľným okom pri <strong>Kp &ge; 7.5</strong>.</div>
+    <div class="verdict-sub" style="font-size:.78rem">Pre strednú Európu (~48–50° s. š.) začína šanca na fotenie pri <strong>Kp &ge; 6.0</strong> (G2), voľným okom pri <strong>Kp &ge; 7.5</strong>.</div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div style="display:flex;justify-content:space-between"><span>Predpoveď Kp indexu (3h bloky NOAA)</span><span>G2 = Kp 6+</span></div>
+      <div class="mini-chart" id="kpChart"></div>
+    </div></div></div>
   </div>
-  <div class="card">
-    <div class="card-label"><span>🛰️ ISS &amp; jasné prelety družíc</span><span style="font-weight:400;font-size:.72rem">Živá telemetria</span></div>
+
+  <!-- KARTA 5: ISS -->
+  <div class="card interactive" id="issCard" data-card="iss">
+    <div class="card-label">
+      <span>🛰️ ISS &amp; jasné prelety družíc</span>
+      <button type="button" class="card-toggle" aria-expanded="false">▾ Azimut &amp; smer</button>
+    </div>
     <div class="astro-times">
-      <div class="time-box"><span>Vzdialenosť ISS od teba</span><strong id="issDist">-- km</strong></div>
-      <div class="time-box"><span>Výška &amp; rýchlosť</span><strong id="issAlt">-- km &bull; -- km/h</strong></div>
+      <div class="time-box">
+        <span>Vzdialenosť ISS od teba</span>
+        <strong id="issDist">-- km</strong>
+        <div id="issTrend" style="font-size:.72rem;color:var(--muted);margin-top:2px">Sledujem pohyb...</div>
+      </div>
+      <div class="time-box">
+        <span>Výška &amp; rýchlosť</span>
+        <strong id="issAlt">-- km &bull; -- km/h</strong>
+        <div id="issElev" style="font-size:.72rem;color:var(--muted);margin-top:2px">Uhol nad obzorom: --°</div>
+      </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:4px">
       <span class="verdict-sub" id="issCoords">Poloha ISS: načítavam...</span>
@@ -164,6 +332,14 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
         <a id="starlinkLink" href="https://www.heavens-above.com/" target="_blank" rel="noopener" class="btn btn-sm">✨ Družice ↗</a>
       </div>
     </div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div class="drawer-grid">
+        <div class="mini-stat"><span>Smer z tvojej polohy</span><strong id="issBearing">--</strong></div>
+        <div class="mini-stat"><span>Osvetlenie stanice</span><strong id="issLight">--</strong></div>
+        <div class="mini-stat"><span>Obnovenie telemetrie</span><strong>každých 15 s</strong></div>
+      </div>
+      <div>Viditeľný prelet nastáva len vtedy, keď je stanica <strong>nad obzorom (&gt; 0°)</strong>, osvetlená Slnkom a u teba je už tma.</div>
+    </div></div></div>
   </div>
 </section>
 
@@ -181,7 +357,7 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
       &bull; <strong>Astro Index (0–100 %):</strong> kombinuje nízku, strednú a vysokú oblačnosť, osvetlenie Mesiaca (keď je nad obzorom) a nárazy vetra. Počíta sa len pre hodiny, keď je Slnko pod obzorom.<br>
       &bull; <strong>Nízka / stredná / vysoká oblačnosť:</strong> vysoká oblačnosť (cirry) je na bežných radaroch ťažko vidieť, ale robí halo okolo hviezd a znižuje kontrast.<br>
       &bull; <strong>Rosný bod:</strong> ak je rozdiel medzi teplotou vzduchu a rosným bodom menší ako <strong>2.0 °C</strong>, na nevyhrievanom objektíve sa začne zrážať rosa.<br>
-      &bull; <strong>Zdieľanie polohy:</strong> po výbere lokality sa upraví URL adresa, stačí ju skopírovať a poslať.
+      &bull; <strong>Interaktívne karty:</strong> kliknutím na ľubovoľnú hornú kartu rozbalíš podrobné grafy, fázy súmraku alebo azimut ISS.
     </p>
   </div>
 </section>
@@ -212,8 +388,13 @@ var AstroMath=(function(){
       var Js=J2000+.0009+(w0+lw)/(2*Math.PI)+n+.0053*Math.sin(M)-.0069*Math.sin(2*L);
       return{rise:fromJulian(Jnoon-(Js-Jnoon)),set:fromJulian(Js)};
     }
-    var s=calc(-.833),a=calc(-18);
-    return{sunrise:s.rise,sunset:s.set,night:a.set,nightEnd:a.rise};
+    var s=calc(-.833),civ=calc(-6),naut=calc(-12),ast=calc(-18);
+    return{
+      sunrise:s.rise,sunset:s.set,
+      civilDawn:civ.rise,civilDusk:civ.set,
+      nautDawn:naut.rise,nautDusk:naut.set,
+      night:ast.set,nightEnd:ast.rise
+    };
   }
   function moonCoords(d){
     var L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.22935*d);
@@ -233,7 +414,6 @@ var AstroMath=(function(){
     var angle=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
     return{fraction:(1+Math.cos(inc))/2,phase:.5+.5*inc*(angle<0?-1:1)/Math.PI};
   }
-  // start = presný okamih začiatku 24h okna
   function getMoonTimes(start,lat,lng){
     var t=new Date(start.getTime()),hc=.133*rad;
     var h0=getMoonPosition(t,lat,lng).altitude-hc,rise=null,set=null;
@@ -261,6 +441,18 @@ var currentLat=parseFloat(urlParams.get("lat"))||49.18;
 var currentLon=parseFloat(urlParams.get("lon"))||19.03;
 var currentName=urlParams.get("name")||"Malá Fatra (Vrátna)";
 var weather=null,tz="Europe/Bratislava",utcOffset=0,selectedNight=0,loadSeq=0;
+var prevIss=null;
+
+var DEFAULT_PRESETS=[
+  {lat:49.18,lon:19.03,name:"Malá Fatra (Vrátna)",short:"Malá Fatra"},
+  {lat:48.575,lon:19.528,name:"Hriňová / Poľana",short:"Hriňová / Poľana"},
+  {lat:49.045,lon:22.256,name:"Poloniny (SK)",short:"Poloniny (SK)"},
+  {lat:48.884,lon:19.124,name:"Veľká Fatra (SK)",short:"Veľká Fatra (SK)"},
+  {lat:48.774,lon:19.988,name:"Muránska planina",short:"Muránska planina"},
+  {lat:49.493,lon:18.431,name:"Beskydy (CZ/SK)",short:"Beskydy (CZ/SK)"},
+  {lat:50.818,lon:15.356,name:"Jizerky (CZ)",short:"Jizerky (CZ)"},
+  {lat:49.992,lon:13.232,name:"Manětín (CZ)",short:"Manětín (CZ)"}
+];
 
 var METEORS=[
   {name:"Kvadrantidy",peak:"3. – 4. január",zhr:"110/hod",month:1,day:4},
@@ -272,21 +464,103 @@ var METEORS=[
   {name:"Geminidy",peak:"13. – 14. december",zhr:"150/hod",month:12,day:14}
 ];
 
+/* ---------- Spotlight & Accordion na kartách ---------- */
+document.querySelectorAll(".card").forEach(function(card){
+  card.addEventListener("mousemove",function(ev){
+    var r=card.getBoundingClientRect();
+    card.style.setProperty("--mx",(ev.clientX-r.left)+"px");
+    card.style.setProperty("--my",(ev.clientY-r.top)+"px");
+  });
+  if(card.classList.contains("interactive")){
+    var toggleBtn=card.querySelector(".card-toggle");
+    var baseLabel=toggleBtn?toggleBtn.textContent.replace(/^[▾▴]\s*/,""):"Detail";
+    function toggleCard(){
+      var exp=card.classList.toggle("expanded");
+      if(toggleBtn){
+        toggleBtn.setAttribute("aria-expanded",String(exp));
+        toggleBtn.textContent=(exp?"▴ Skryť":"▾ "+baseLabel);
+      }
+    }
+    card.addEventListener("click",function(ev){
+      if(ev.target.closest("a,input,.card-toggle"))return;
+      toggleCard();
+    });
+    if(toggleBtn){
+      toggleBtn.addEventListener("click",function(ev){
+        ev.stopPropagation();
+        toggleCard();
+      });
+    }
+  }
+});
+
+/* ---------- Nočný červený režim ---------- */
 $("redModeBtn").onclick=function(){
   document.body.classList.toggle("red-mode");
   $("redModeBtn").textContent=document.body.classList.contains("red-mode")?"🔵 Štandardný režim":"🔴 Nočný režim";
 };
 
-function setActiveChip(){
-  document.querySelectorAll(".presets .chip").forEach(function(c){
-    c.classList.toggle("active",Math.abs(c.dataset.lat-currentLat)<1e-6&&Math.abs(c.dataset.lon-currentLon)<1e-6);
+/* ---------- Vlastné pripnuté lokality (localStorage) ---------- */
+function getCustomLocs(){
+  try{return JSON.parse(localStorage.getItem("astro_track_custom_locs")||"[]")}catch(e){return[]}
+}
+function saveCustomLocs(list){
+  try{localStorage.setItem("astro_track_custom_locs",JSON.stringify(list))}catch(e){}
+}
+function isLocKnown(lat,lon){
+  var all=DEFAULT_PRESETS.concat(getCustomLocs());
+  return all.some(function(p){return Math.abs(p.lat-lat)<1e-3&&Math.abs(p.lon-lon)<1e-3});
+}
+function updatePinBtn(){
+  var btn=$("pinLocBtn");
+  if(isLocKnown(currentLat,currentLon)){
+    btn.textContent="✓ V zozname";btn.disabled=true;
+  }else{
+    btn.textContent="📌 Pripnúť";btn.disabled=false;
+  }
+}
+$("pinLocBtn").onclick=function(){
+  if(isLocKnown(currentLat,currentLon))return;
+  var list=getCustomLocs();
+  var shortName=currentName.split(",")[0].trim();
+  list.unshift({lat:currentLat,lon:currentLon,name:currentName,short:shortName});
+  saveCustomLocs(list.slice(0,10));
+  renderPresets();
+  updatePinBtn();
+};
+
+function renderPresets(){
+  var bar=$("presetsBar");bar.textContent="";
+  var lbl=document.createElement("span");lbl.className="preset-label";lbl.textContent="Lokality:";
+  bar.appendChild(lbl);
+
+  var customs=getCustomLocs();
+  customs.forEach(function(p,idx){
+    var chip=document.createElement("div");
+    chip.className="chip"+(Math.abs(p.lat-currentLat)<1e-3&&Math.abs(p.lon-currentLon)<1e-3?" active":"");
+    chip.tabIndex=0;
+    var txt=document.createElement("span");txt.textContent="📌 "+(p.short||p.name);
+    var del=document.createElement("span");del.className="chip-del";del.textContent="×";del.title="Odstrániť lokalitu";
+    del.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      var next=getCustomLocs();next.splice(idx,1);saveCustomLocs(next);
+      renderPresets();updatePinBtn();
+    });
+    chip.appendChild(txt);chip.appendChild(del);
+    chip.onclick=function(){setLocation(p.lat,p.lon,p.name)};
+    chip.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();setLocation(p.lat,p.lon,p.name)}};
+    bar.appendChild(chip);
+  });
+
+  DEFAULT_PRESETS.forEach(function(p){
+    var chip=document.createElement("div");
+    chip.className="chip"+(Math.abs(p.lat-currentLat)<1e-3&&Math.abs(p.lon-currentLon)<1e-3?" active":"");
+    chip.tabIndex=0;chip.textContent=p.short;
+    chip.onclick=function(){setLocation(p.lat,p.lon,p.name)};
+    chip.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();setLocation(p.lat,p.lon,p.name)}};
+    bar.appendChild(chip);
   });
 }
-document.querySelectorAll(".presets .chip").forEach(function(chip){
-  function go(){setLocation(parseFloat(chip.dataset.lat),parseFloat(chip.dataset.lon),chip.dataset.name)}
-  chip.onclick=go;
-  chip.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}};
-});
 
 $("geoBtn").onclick=function(){
   if(!navigator.geolocation){alert("Prehliadač nepodporuje GPS polohu.");return}
@@ -338,6 +612,11 @@ function formatTime(d){
   if(!d||isNaN(d.getTime()))return "--:--";
   return d.toLocaleTimeString("sk-SK",{hour:"2-digit",minute:"2-digit",timeZone:tz});
 }
+function formatDur(ms){
+  var mins=Math.max(0,Math.round(ms/60000));
+  var h=Math.floor(mins/60),m=mins%60;
+  return h>0?(h+" h "+m+" min"):(m+" min");
+}
 function moonPhaseName(p){
   if(p<.03||p>.97)return "Nov (ideálne)";
   if(p<.22)return "Dorastajúci kosáčik";
@@ -348,17 +627,38 @@ function moonPhaseName(p){
   if(p<.78)return "Posledná štvrť";
   return "Cúvajúci kosáčik";
 }
+function updateMoonSvg(fraction,phase){
+  var pathEl=$("moonLitPath");
+  if(!pathEl)return;
+  var f=Math.max(0,Math.min(1,fraction));
+  if(f<0.01){pathEl.setAttribute("d","");return}
+  if(f>0.99){pathEl.setAttribute("d","M 24 4 A 20 20 0 1 1 24 44 A 20 20 0 1 1 24 4 Z");return}
+  var rx=Math.abs(1-2*f)*20;
+  var waxing=phase<=0.5;
+  var limbSweep=waxing?1:0;
+  var termSweep=waxing?(f<0.5?0:1):(f<0.5?1:0);
+  var d="M 24 4 A 20 20 0 0 "+limbSweep+" 24 44 A "+rx.toFixed(2)+" 20 0 0 "+termSweep+" 24 4 Z";
+  pathEl.setAttribute("d",d);
+}
 function haversineKm(la1,lo1,la2,lo2){
   var R=6371,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
   var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
   return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
 }
-function cls(v,good,mid,inv){ // vráti c-good/c-mid/c-bad
+function bearingInfo(la1,lo1,la2,lo2){
+  var p1=la1*Math.PI/180,p2=la2*Math.PI/180,dL=(lo2-lo1)*Math.PI/180;
+  var y=Math.sin(dL)*Math.cos(p2);
+  var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dL);
+  var deg=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  var dirs=["S","SV","V","JV","J","JZ","Z","SZ"];
+  return dirs[Math.round(deg/45)%8]+" ("+Math.round(deg)+"°)";
+}
+function cls(v,good,mid,inv){
   if(inv)return v<=good?"c-good":v<=mid?"c-mid":"c-bad";
   return v>=good?"c-good":v>=mid?"c-mid":"c-bad";
 }
 function pill(text,c){return '<span class="pill '+c+'">'+text+'</span>'}
-function hourInstant(str){return new Date(Date.parse(str+":00Z")-utcOffset*1000)} // "2026-11-30T18:00" v lokálnom čase lokality
+function hourInstant(str){return new Date(Date.parse(str+":00Z")-utcOffset*1000)}
 
 /* ---------- Polárna žiara ---------- */
 async function loadAuroraData(){
@@ -366,13 +666,16 @@ async function loadAuroraData(){
     var live=await (await fetch("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json")).json();
     var latest=live[live.length-1]||{};
     var kp=parseFloat(latest.estimated_kp!=null?latest.estimated_kp:latest.kp_index)||0;
-    var maxFc=kp;
+    var maxFc=kp,fcSlots=[];
     try{
       var fc=await (await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();
       var now=Date.now();
       for(var i=1;i<fc.length;i++){
         var t=Date.parse(String(fc[i][0]).replace(" ","T")+"Z"),v=parseFloat(fc[i][1]);
-        if(t>=now&&!isNaN(v)&&v>maxFc)maxFc=v;
+        if(t>=now-3*36e5&&!isNaN(v)){
+          if(t>=now&&v>maxFc)maxFc=v;
+          if(fcSlots.length<16)fcSlots.push({time:new Date(t),kp:v});
+        }
       }
     }catch(e2){}
     var kpEl=$("kpCurrent"),st=$("kpStatus"),bar=$("kpBar"),card=$("auroraCard");
@@ -389,6 +692,17 @@ async function loadAuroraData(){
       kpEl.className="big-score";bar.style.background="var(--accent)";
       st.textContent="Pokojná magnetosféra (bez polárnej žiary v strednej Európe)";card.classList.remove("card-aurora-alert");
     }
+    var chart=$("kpChart");chart.textContent="";
+    fcSlots.forEach(function(s){
+      var col=document.createElement("div");col.className="mini-bar-col";
+      col.title=s.time.toLocaleString("sk-SK",{weekday:"short",hour:"2-digit",minute:"2-digit",timeZone:tz})+": Kp "+s.kp.toFixed(1);
+      var b=document.createElement("div");
+      b.className="mini-bar"+(s.kp>=7?" storm":s.kp>=5?" high":"");
+      b.style.height=Math.max(8,Math.min(100,(s.kp/9)*100))+"%";
+      var l=document.createElement("div");l.className="mini-bar-lbl";
+      l.textContent=s.time.toLocaleTimeString("sk-SK",{hour:"2-digit",timeZone:tz})+"h";
+      col.appendChild(b);col.appendChild(l);chart.appendChild(col);
+    });
   }catch(e){$("kpStatus").textContent="NOAA dáta dočasne nedostupné."}
 }
 
@@ -396,15 +710,50 @@ async function loadAuroraData(){
 async function loadIssData(){
   try{
     var d=await (await fetch("https://api.wheretheiss.at/v1/satellites/25544")).json();
-    $("issDist").textContent=haversineKm(currentLat,currentLon,d.latitude,d.longitude).toLocaleString("sk-SK")+" km";
+    var dist=haversineKm(currentLat,currentLon,d.latitude,d.longitude);
+    var now=Date.now();
+    $("issDist").textContent=dist.toLocaleString("sk-SK")+" km";
     $("issAlt").textContent=Math.round(d.altitude)+" km • "+Math.round(d.velocity).toLocaleString("sk-SK")+" km/h";
-    $("issCoords").textContent="Poloha ISS: "+d.latitude.toFixed(2)+"°, "+d.longitude.toFixed(2)+"° ("+(d.visibility==="daylight"?"na dennej strane":d.visibility==="eclipsed"?"v tieni Zeme":"súmrak")+")";
+    $("issCoords").textContent="Poloha ISS: "+d.latitude.toFixed(2)+"°, "+d.longitude.toFixed(2)+"°";
+
+    var trendEl=$("issTrend");
+    if(prevIss&&(now-prevIss.time)>3000&&(now-prevIss.time)<60000){
+      var rate=(dist-prevIss.dist)/((now-prevIss.time)/1000);
+      if(Math.abs(rate)>0.05){
+        if(rate<0){
+          trendEl.textContent="↘ približuje sa ("+Math.abs(rate).toFixed(1)+" km/s)";
+          trendEl.style.color="var(--good)";
+        }else{
+          trendEl.textContent="↗ vzďaľuje sa (+"+rate.toFixed(1)+" km/s)";
+          trendEl.style.color="var(--muted)";
+        }
+      }
+    }else{
+      trendEl.textContent="Meriam rýchlosť priblíženia...";
+      trendEl.style.color="var(--muted)";
+    }
+    prevIss={dist:dist,time:now};
+
+    var Re=6371,r=Re+d.altitude,psi=dist/Re;
+    var elev=Math.atan2(Math.cos(psi)-Re/r,Math.sin(psi))*180/Math.PI;
+    var elevEl=$("issElev");
+    if(elev>0){
+      elevEl.textContent="🟢 Nad obzorom: +"+elev.toFixed(1)+"°";
+      elevEl.style.color="var(--good)";
+    }else{
+      elevEl.textContent="Pod obzorom: "+elev.toFixed(0)+"°";
+      elevEl.style.color="var(--muted)";
+    }
+
+    $("issBearing").textContent=bearingInfo(currentLat,currentLon,d.latitude,d.longitude);
+    $("issLight").textContent=d.visibility==="daylight"?"☀️ Osvetlená Slnkom":d.visibility==="eclipsed"?"🌑 V tieni Zeme":"🌗 Súmrak";
+    $("issCard").classList.toggle("card-iss-near",dist<1500||elev>0);
   }catch(e){$("issCoords").textContent="Telemetria ISS je dočasne nedostupná."}
 }
 
 /* ---------- Počasie & Astro Index ---------- */
 function setLocation(lat,lon,name){
-  currentLat=lat;currentLon=lon;currentName=name;selectedNight=0;
+  currentLat=lat;currentLon=lon;currentName=name;selectedNight=0;prevIss=null;
   var u=new URL(location.href);
   u.searchParams.set("lat",lat.toFixed(4));u.searchParams.set("lon",lon.toFixed(4));u.searchParams.set("name",name);
   try{history.replaceState(null,"",u)}catch(e){}
@@ -412,8 +761,10 @@ function setLocation(lat,lon,name){
   $("issPassLink").href="https://www.heavens-above.com/PassSummary.aspx?satid=25544&lat="+lat.toFixed(4)+"&lng="+lon.toFixed(4);
   $("starlinkLink").href="https://www.heavens-above.com/?lat="+lat.toFixed(4)+"&lng="+lon.toFixed(4);
   $("locHeader").textContent="📍 "+name;
-  setActiveChip();
-  loadWeather();loadIssData();
+  renderPresets();
+  updatePinBtn();
+  loadWeather();
+  loadIssData();
 }
 
 async function loadWeather(){
@@ -453,70 +804,197 @@ function buildNights(){
       var sunDown=s1.sunset&&s2.sunrise?(inst>=s1.sunset&&inst<=s2.sunrise):false;
       var low=weather.cloud_cover_low[idx],mid=weather.cloud_cover_mid[idx],high=weather.cloud_cover_high[idx];
       var gust=weather.wind_gusts_10m[idx];
-      var moonUp=AstroMath.getMoonPosition(inst,currentLat,currentLon).altitude>0;
+      var moonPos=AstroMath.getMoonPosition(inst,currentLat,currentLon);
+      var moonUp=moonPos.altitude>0;
       var ill=AstroMath.getMoonIllumination(inst).fraction;
-      var score=100-(low*.55+mid*.3+high*.15)-(moonUp?ill*35:0)-(gust>35?15:gust>20?7:0);
-      score=Math.max(0,Math.min(100,Math.round(score)));
-      rows.push({time:inst,idx:idx,dark:dark,sunDown:sunDown,score:score});
+      var cloudPen=Math.round(low*.55+mid*.3+high*.15);
+      var moonPen=moonUp?Math.round(ill*35):0;
+      var windPen=gust>35?15:gust>20?7:0;
+      var score=Math.max(0,Math.min(100,100-cloudPen-moonPen-windPen));
+      rows.push({
+        time:inst,idx:idx,dark:dark,sunDown:sunDown,score:score,
+        cloudPen:cloudPen,moonPen:moonPen,windPen:windPen,
+        moonAltDeg:Math.round(moonPos.altitude*180/Math.PI)
+      });
     });
     nights.push({date:days[i],noon:noon,s1:s1,s2:s2,rows:rows});
   }
 }
+
 function nightBest(n){
   var dark=n.rows.filter(function(r){return r.dark||(!n.s1.night&&r.sunDown)});
   if(!dark.length)return null;
   var best=null;
   for(var i=0;i<dark.length;i++){
-    var w=dark.slice(i,i+3),avg=w.reduce(function(a,r){return a+r.score},0)/w.length;
-    if(!best||avg>best.avg)best={avg:Math.round(avg),from:w[0].time,to:new Date(w[w.length-1].time.getTime()+36e5)};
+    var w=dark.slice(i,i+3);
+    var avg=w.reduce(function(a,r){return a+r.score},0)/w.length;
+    if(!best||avg>best.avg){
+      best={
+        avg:Math.round(avg),
+        from:w[0].time,
+        to:new Date(w[w.length-1].time.getTime()+36e5),
+        rows:w
+      };
+    }
   }
   return best;
 }
+
 function verdict(s){
   return s>=75?"Výborné podmienky":s>=50?"Dobré podmienky":s>=30?"Zhoršené podmienky":"Slabé podmienky";
 }
+
+function updateNightTimeline(){
+  if(!nights.length)return;
+  var n=nights[selectedNight];
+  var sSet=n.s1.sunset,sRise=n.s2.sunrise,dusk=n.s1.night,dawn=n.s2.nightEnd;
+  var nowDot=$("nightNowDot"),cdEl=$("nightCountdown"),durEl=$("nightDuration");
+  var segTw=$("segTwilight"),segDk=$("segDark");
+
+  if(!sSet||!sRise){
+    cdEl.textContent="Polárny deň / noc";durEl.textContent="--";nowDot.style.display="none";return;
+  }
+  var totalSpan=sRise.getTime()-sSet.getTime();
+  segTw.style.left="0%";segTw.style.width="100%";
+  if(dusk&&dawn&&totalSpan>0){
+    var leftPct=Math.max(0,Math.min(100,((dusk.getTime()-sSet.getTime())/totalSpan)*100));
+    var widthPct=Math.max(0,Math.min(100-leftPct,((dawn.getTime()-dusk.getTime())/totalSpan)*100));
+    segDk.style.left=leftPct.toFixed(1)+"%";
+    segDk.style.width=widthPct.toFixed(1)+"%";
+    durEl.textContent="Tma: "+formatDur(dawn.getTime()-dusk.getTime());
+  }else{
+    segDk.style.width="0%";
+    durEl.textContent="Bez astro tmy";
+  }
+
+  var now=Date.now();
+  if(selectedNight===0&&now>=sSet.getTime()-36e5&&now<=sRise.getTime()+36e5){
+    var pct=Math.max(0,Math.min(100,((now-sSet.getTime())/totalSpan)*100));
+    nowDot.style.display="block";
+    nowDot.style.left=pct.toFixed(1)+"%";
+    if(now<sSet.getTime())cdEl.textContent="Západ Slnka za "+formatDur(sSet.getTime()-now);
+    else if(dusk&&now<dusk.getTime())cdEl.textContent="Súmrak • astro tma za "+formatDur(dusk.getTime()-now);
+    else if(dusk&&dawn&&now<=dawn.getTime())cdEl.textContent="🌑 Prebieha astro tma • končí za "+formatDur(dawn.getTime()-now);
+    else if(now<sRise.getTime())cdEl.textContent="Ranný súmrak • východ za "+formatDur(sRise.getTime()-now);
+    else cdEl.textContent="Slnko už vyšlo";
+  }else{
+    nowDot.style.display="none";
+    if(selectedNight===0&&now<sSet.getTime())cdEl.textContent="Do západu Slnka: "+formatDur(sSet.getTime()-now);
+    else cdEl.textContent="Priebeh noci ("+formatTime(sSet)+" – "+formatTime(sRise)+")";
+  }
+}
+
 function renderNight(){
   if(!nights.length)return;
   var n=nights[selectedNight],best=nightBest(n);
-  // tabs
+
+  // Záložky nocí
   var tabs=$("dayTabs");tabs.textContent="";
   nights.forEach(function(nt,i){
     var b=nightBest(nt),btn=document.createElement("button");
     btn.className="day-tab"+(i===selectedNight?" active":"");
     var dt=new Date(nt.date+"T12:00:00Z");
     var t1=document.createElement("div");t1.className="day-tab-title";
-    t1.textContent=dt.toLocaleDateString("sk-SK",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"});
+    t1.textContent=i===0?"Dnes v noci":i===1?"Zajtra v noci":dt.toLocaleDateString("sk-SK",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"});
     var t2=document.createElement("div");t2.className="day-tab-sub";
     t2.textContent=b?"Najlepšie okno: "+b.avg+" %":"Bez astro noci";
     btn.appendChild(t1);btn.appendChild(t2);
     btn.onclick=function(){selectedNight=i;renderNight()};
     tabs.appendChild(btn);
   });
-  // hero
+
+  // Karta 1: Astro Index + faktory + detail
+  var scoreCard=$("scoreCard"),factorsEl=$("scoreFactors");
+  scoreCard.classList.remove("card-good","card-mid");
+  factorsEl.textContent="";
   if(best){
-    var c=best.avg>=60?"score-good":best.avg>=35?"score-mid":"score-bad";
+    var c=best.avg>=65?"score-good":best.avg>=35?"score-mid":"score-bad";
+    if(best.avg>=65)scoreCard.classList.add("card-good");
+    else if(best.avg>=35)scoreCard.classList.add("card-mid");
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     $("astroVerdict").textContent=verdict(best.avg);
     $("bestWindowInfo").textContent="Najlepšie okno: "+formatTime(best.from)+" – "+formatTime(best.to);
+
+    var avgCloud=Math.round(best.rows.reduce(function(a,r){return a+r.cloudPen},0)/best.rows.length);
+    var avgMoon=Math.round(best.rows.reduce(function(a,r){return a+r.moonPen},0)/best.rows.length);
+    var avgWind=Math.round(best.rows.reduce(function(a,r){return a+r.windPen},0)/best.rows.length);
+
+    function addTag(txt,tone){
+      var sp=document.createElement("span");sp.className="factor-tag "+tone;sp.textContent=txt;factorsEl.appendChild(sp);
+    }
+    if(avgCloud>0)addTag("-"+avgCloud+" % oblačnosť",avgCloud>30?"bad":"warn");
+    else addTag("Jasná obloha","ok");
+    if(avgMoon>0)addTag("-"+avgMoon+" % Mesiac",avgMoon>18?"bad":"warn");
+    if(avgWind>0)addTag("-"+avgWind+" % vietor","warn");
+
+    // Detail karty 1
+    var w0=best.rows[0].idx;
+    $("detClouds").textContent=Math.round(weather.cloud_cover_low[w0])+" / "+Math.round(weather.cloud_cover_mid[w0])+" / "+Math.round(weather.cloud_cover_high[w0])+" %";
+    var minSpread=Math.min.apply(null,best.rows.map(function(r){return weather.temperature_2m[r.idx]-weather.dew_point_2m[r.idx]}));
+    var maxGust=Math.max.apply(null,best.rows.map(function(r){return weather.wind_gusts_10m[r.idx]}));
+    $("detDew").textContent="Δ "+minSpread.toFixed(1)+" °C";
+    $("detWind").textContent=Math.round(maxGust)+" km/h";
+    $("detAdvice").textContent=minSpread<2
+      ?"⚠️ Vysoké riziko orosenia optiky (Δ "+minSpread.toFixed(1)+" °C) — zapni vyhrievací pásik na objektív."
+      :(best.avg>=70?"✅ Výborné podmienky na deep-sky aj širokouhlú astrofotografiu.":"ℹ️ Sleduj hodinovú tabuľku nižšie pre presný prechod oblačnosti.");
   }else{
     $("astroScore").className="big-score";$("astroScore").textContent="--%";
     $("astroVerdict").textContent="Astronomická noc nenastane";
     $("bestWindowInfo").textContent="V tomto období Slnko neklesne dostatočne hlboko pod obzor.";
+    $("detClouds").textContent="--";$("detDew").textContent="--";$("detWind").textContent="--";
   }
+
+  // Karta 2: Astronomická noc + súmraky
   $("sunSet").textContent=formatTime(n.s1.sunset);
   $("astroDusk").textContent=formatTime(n.s1.night);
   $("astroDawn").textContent=formatTime(n.s2.nightEnd);
   $("sunRise").textContent=formatTime(n.s2.sunrise);
-  // mesiac
+  $("twCivil").textContent=formatTime(n.s1.civilDusk)+" / "+formatTime(n.s2.civilDawn);
+  $("twNaut").textContent=formatTime(n.s1.nautDusk)+" / "+formatTime(n.s2.nautDawn);
+  $("twAstro").textContent=formatTime(n.s1.night)+" / "+formatTime(n.s2.nightEnd);
+  updateNightTimeline();
+
+  // Karta 3: Mesiac + SVG + hodinový graf výšky
   var mid=new Date((n.s1.sunset?n.s1.sunset.getTime():n.noon.getTime()+6*36e5)+4*36e5);
   var ill=AstroMath.getMoonIllumination(mid);
   $("moonIllum").textContent=Math.round(ill.fraction*100)+"%";
   $("moonPhaseName").textContent=moonPhaseName(ill.phase);
+  updateMoonSvg(ill.fraction,ill.phase);
+
+  var refTime=selectedNight===0?new Date():mid;
+  var curMoonAlt=Math.round(AstroMath.getMoonPosition(refTime,currentLat,currentLon).altitude*180/Math.PI);
+  var badge=$("moonHorizonBadge");
+  if(curMoonAlt>0){
+    badge.className="moon-badge c-mid";
+    badge.textContent=(selectedNight===0?"Aktuálne nad obzorom (+"+curMoonAlt+"°)":"O polnoci nad obzorom (+"+curMoonAlt+"°)");
+  }else{
+    badge.className="moon-badge c-good";
+    badge.textContent=(selectedNight===0?"Aktuálne pod obzorom ("+curMoonAlt+"°)":"O polnoci pod obzorom ("+curMoonAlt+"°)");
+  }
+
   var mt=AstroMath.getMoonTimes(new Date(n.noon.getTime()+3*36e5),currentLat,currentLon);
   $("moonRise").textContent=formatTime(mt.rise);
   $("moonSet").textContent=formatTime(mt.set);
-  // tabuľka
+
+  // Graf výšky Mesiaca v noci
+  var mChart=$("moonChart");mChart.textContent="";
+  var maxMAlt=-90;
+  n.rows.forEach(function(r){
+    if(r.moonAltDeg>maxMAlt)maxMAlt=r.moonAltDeg;
+    var col=document.createElement("div");col.className="mini-bar-col";
+    var hh=r.time.toLocaleTimeString("sk-SK",{hour:"2-digit",timeZone:tz});
+    col.title=hh+":00 — výška Mesiaca "+(r.moonAltDeg>0?"+":"")+r.moonAltDeg+"°";
+    var b=document.createElement("div");
+    b.className="mini-bar"+(r.moonAltDeg<=0?" below":ill.fraction>0.5?" high":"");
+    var norm=Math.max(6,Math.min(100,((r.moonAltDeg+45)/110)*100));
+    b.style.height=norm+"%";
+    var l=document.createElement("div");l.className="mini-bar-lbl";l.textContent=hh;
+    col.appendChild(b);col.appendChild(l);mChart.appendChild(col);
+  });
+  $("moonMaxAlt").textContent="Max: "+(maxMAlt>0?"+":"")+maxMAlt+"°";
+
+  // Hodinová tabuľka
   $("hourlyBody").innerHTML=n.rows.map(function(r){
     var i=r.idx,w=weather,gust=Math.round(w.wind_gusts_10m[i]),spread=w.temperature_2m[i]-w.dew_point_2m[i];
     var vis=w.visibility[i]!=null?Math.round(w.visibility[i]/1000)+" km":"--";
@@ -555,6 +1033,7 @@ loadAuroraData();
 setLocation(currentLat,currentLon,currentName);
 setInterval(loadIssData,15000);
 setInterval(loadAuroraData,300000);
+setInterval(updateNightTimeline,30000);
 </script>
 </body>
 </html>
