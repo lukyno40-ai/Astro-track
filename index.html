@@ -35,7 +35,7 @@ body.red-mode header{background:rgba(8,0,0,.96)}
 body.red-mode .btn-accent{color:#000}
 .btn-sm{padding:5px 10px;font-size:.8rem}
 
-.loc-panel{margin:22px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.loc-panel{margin:20px 0 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .search-bar{display:flex;gap:10px;flex-wrap:wrap}
 .search-wrap{flex:1;min-width:240px;position:relative}
 input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:.95rem}
@@ -51,18 +51,19 @@ input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);
 .chip-del{font-size:.95rem;line-height:1;opacity:.65;padding:0 2px;border-radius:50%}
 .chip-del:hover{opacity:1;color:var(--bad)}
 
-.hero-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
-.space-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;align-items:start}
-@media(max-width:940px){.hero-grid{grid-template-columns:1fr}}
-@media(max-width:820px){.space-grid{grid-template-columns:1fr}}
+/* Symetrické gridy bez prázdnych medzier */
+.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:stretch}
+.space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;align-items:stretch}
+@media(max-width:860px){.hero-grid,.space-grid{grid-template-columns:1fr}}
 
 /* Dynamické karty */
 .card{
   position:relative;overflow:hidden;
   background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
-  transition:border-color .25s,box-shadow .25s,transform .2s
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:border-color .25s,box-shadow .25s
 }
+.card-main{display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1}
 .card::before{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
   background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),var(--spot),transparent 70%)
@@ -89,12 +90,12 @@ body.red-mode .card-good,body.red-mode .card-mid,body.red-mode .card-aurora-aler
 .card:hover .card-toggle,.card.expanded .card-toggle{border-color:var(--accent);color:var(--text)}
 
 .score-row{display:flex;align-items:center;gap:14px}
-.big-score{font-size:2.9rem;font-weight:900;line-height:1}
+.big-score{font-size:2.8rem;font-weight:900;line-height:1;white-space:nowrap}
 .score-good{color:var(--good)}.score-mid{color:var(--mid)}.score-bad{color:var(--bad)}
 .verdict-text{font-size:.95rem;font-weight:600}
 .verdict-sub{font-size:.82rem;color:var(--muted)}
 
-.factor-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.factor-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .factor-tag{font-size:.74rem;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-weight:600}
 .factor-tag.warn{color:#fcd34d;border-color:rgba(245,158,11,.35)}
 .factor-tag.bad{color:#fca5a5;border-color:rgba(239,68,68,.35)}
@@ -102,7 +103,7 @@ body.red-mode .card-good,body.red-mode .card-mid,body.red-mode .card-aurora-aler
 body.red-mode .factor-tag{color:var(--text);border-color:var(--border)}
 
 /* Časová os noci */
-.night-bar-wrap{display:flex;flex-direction:column;gap:5px}
+.night-bar-wrap{display:flex;flex-direction:column;gap:6px}
 .night-bar{position:relative;height:10px;background:var(--bg);border:1px solid var(--border);border-radius:999px;overflow:visible}
 .night-seg-twilight{position:absolute;top:0;bottom:0;background:rgba(56,189,248,.22);border-radius:999px}
 .night-seg-dark{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.42);border-radius:4px}
@@ -113,18 +114,19 @@ body.red-mode .night-seg-dark{background:rgba(239,68,68,.5)}
   background:var(--accent);border:2px solid var(--bg);transform:translate(-50%,-50%);
   box-shadow:0 0 8px var(--accent);z-index:2
 }
-.night-status-line{font-size:.78rem;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.night-status-line{font-size:.78rem;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#nightDuration{white-space:nowrap;flex-shrink:0;color:var(--muted)}
 
 /* Mesiac header s SVG */
 .moon-head{display:flex;align-items:center;gap:12px}
 .moon-svg{width:44px;height:44px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(226,232,240,.15))}
 body.red-mode .moon-svg{filter:none}
-.moon-badge{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:5px;font-weight:700;margin-top:2px}
+.moon-badge{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:5px;font-weight:700;margin-top:3px}
 
 .astro-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.86rem}
-.time-box{background:var(--bg);border:1px solid var(--border);padding:7px 10px;border-radius:8px}
+.time-box{background:var(--bg);border:1px solid var(--border);padding:8px 10px;border-radius:8px}
 .time-box span{display:block;font-size:.72rem;color:var(--muted)}
-.time-box strong{font-size:.96rem;font-weight:700}
+.time-box strong{font-size:.95rem;font-weight:700}
 
 .kp-bar-wrap{width:100%;height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
 .kp-bar-fill{height:100%;width:0;background:var(--good);transition:width .4s ease}
@@ -132,9 +134,9 @@ body.red-mode .moon-svg{filter:none}
 /* Rozbaľovacie detaily (Accordion) */
 .card-drawer{
   display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease,margin-top .28s ease;
-  margin-top:-12px
+  margin-top:0
 }
-.card.expanded .card-drawer{grid-template-rows:1fr;margin-top:2px}
+.card.expanded .card-drawer{grid-template-rows:1fr;margin-top:12px}
 .card-drawer-inner{overflow:hidden}
 .drawer-box{
   border-top:1px solid var(--border);padding-top:12px;
@@ -152,6 +154,7 @@ body.red-mode .moon-svg{filter:none}
 .mini-bar.below{background:rgba(139,155,180,.25)}
 .mini-bar.high{background:var(--mid)}
 .mini-bar.storm{background:var(--good)}
+.mini-bar.cold{background:#60a5fa}
 .mini-bar-lbl{font-size:.62rem;color:var(--muted);line-height:1}
 
 .day-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
@@ -173,7 +176,7 @@ tr.dim td{opacity:.45}
 .c-bad{background:rgba(239,68,68,.16);color:#fca5a5}
 body.red-mode .pill{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
 
-.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
 @media(max-width:760px){.bottom-grid{grid-template-columns:1fr}}
 .event-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.88rem}
 .event-item:last-child{border-bottom:none}
@@ -206,21 +209,23 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
 
 <section class="hero-grid">
   <!-- KARTA 1: ASTRO INDEX -->
-  <div class="card interactive" id="scoreCard" data-card="score">
-    <div>
-      <div class="card-label">
-        <span id="locHeader">Načítavam lokalitu...</span>
-        <button type="button" class="card-toggle" aria-expanded="false">▾ Detail</button>
-      </div>
-      <div class="score-row" style="margin-top:8px">
-        <div class="big-score" id="astroScore">--%</div>
-        <div>
-          <div class="verdict-text" id="astroVerdict">Počítam podmienky...</div>
-          <div class="factor-strip" id="scoreFactors"></div>
+  <div class="card interactive" id="scoreCard">
+    <div class="card-main">
+      <div>
+        <div class="card-label">
+          <span id="locHeader">Načítavam lokalitu...</span>
+          <button type="button" class="card-toggle" aria-expanded="false">▾ Detail</button>
+        </div>
+        <div class="score-row" style="margin-top:10px">
+          <div class="big-score" id="astroScore">--%</div>
+          <div>
+            <div class="verdict-text" id="astroVerdict">Počítam podmienky...</div>
+            <div class="factor-strip" id="scoreFactors"></div>
+          </div>
         </div>
       </div>
+      <div class="verdict-sub" id="bestWindowInfo">Hľadám najlepšie pozorovacie okno...</div>
     </div>
-    <div class="verdict-sub" id="bestWindowInfo">Hľadám najlepšie pozorovacie okno...</div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
       <div class="drawer-grid">
         <div class="mini-stat"><span>Nízka / Stredná / Vysoká</span><strong id="detClouds">--</strong></div>
@@ -231,25 +236,54 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
     </div></div></div>
   </div>
 
-  <!-- KARTA 2: ASTRONOMICKÁ NOC -->
-  <div class="card interactive" id="nightCard" data-card="night">
-    <div class="card-label">
-      <span>🌑 Astronomická noc (skutočná tma)</span>
-      <button type="button" class="card-toggle" aria-expanded="false">▾ Súmraky</button>
-    </div>
-    <div class="night-bar-wrap">
-      <div class="night-status-line"><span id="nightCountdown">Počítam priebeh noci...</span><span id="nightDuration">--</span></div>
-      <div class="night-bar" id="nightBar">
-        <div class="night-seg-twilight" id="segTwilight" style="left:0;width:100%"></div>
-        <div class="night-seg-dark" id="segDark" style="left:20%;width:60%"></div>
-        <div class="night-now-dot" id="nightNowDot" style="display:none"></div>
+  <!-- KARTA 2: OBYČAJNÉ POČASIE & TEPLOTA V NOCI -->
+  <div class="card interactive" id="weatherCard">
+    <div class="card-main">
+      <div>
+        <div class="card-label">
+          <span>🌡️ Počasie &amp; teplota v noci</span>
+          <button type="button" class="card-toggle" aria-expanded="false">▾ Priebeh</button>
+        </div>
+        <div class="score-row" style="margin-top:10px">
+          <div class="big-score" id="weatherTempRange" style="font-size:2.1rem">--° / --°</div>
+          <div>
+            <div class="verdict-text" id="weatherDressVerdict">Načítavam teplotu...</div>
+            <div class="verdict-sub" id="weatherFeelsLike">Pocitovo: -- °C</div>
+          </div>
+        </div>
+      </div>
+      <div class="astro-times">
+        <div class="time-box"><span>Stav &amp; zrážky v noci</span><strong id="weatherPrecip">--</strong></div>
+        <div class="time-box"><span>Vlhkosť &amp; vietor</span><strong id="weatherHumWind">--</strong></div>
       </div>
     </div>
-    <div class="astro-times">
-      <div class="time-box"><span>Západ Slnka</span><strong id="sunSet">--:--</strong></div>
-      <div class="time-box"><span>Začiatok astro noci (-18°)</span><strong id="astroDusk">--:--</strong></div>
-      <div class="time-box"><span>Koniec astro noci (-18°)</span><strong id="astroDawn">--:--</strong></div>
-      <div class="time-box"><span>Východ Slnka</span><strong id="sunRise">--:--</strong></div>
+    <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
+      <div style="display:flex;justify-content:space-between"><span>Vývoj teploty počas noci (18:00 – 06:00)</span><span id="tempChartRange">--</span></div>
+      <div class="mini-chart" id="tempChart"></div>
+    </div></div></div>
+  </div>
+
+  <!-- KARTA 3: ASTRONOMICKÁ NOC -->
+  <div class="card interactive" id="nightCard">
+    <div class="card-main">
+      <div class="card-label">
+        <span>🌑 Astronomická noc (skutočná tma)</span>
+        <button type="button" class="card-toggle" aria-expanded="false">▾ Súmraky</button>
+      </div>
+      <div class="night-bar-wrap">
+        <div class="night-status-line"><span id="nightCountdown">Počítam priebeh noci...</span><span id="nightDuration">--</span></div>
+        <div class="night-bar" id="nightBar">
+          <div class="night-seg-twilight" id="segTwilight" style="left:0;width:100%"></div>
+          <div class="night-seg-dark" id="segDark" style="left:20%;width:60%"></div>
+          <div class="night-now-dot" id="nightNowDot" style="display:none"></div>
+        </div>
+      </div>
+      <div class="astro-times">
+        <div class="time-box"><span>Západ Slnka</span><strong id="sunSet">--:--</strong></div>
+        <div class="time-box"><span>Začiatok astro noci (-18°)</span><strong id="astroDusk">--:--</strong></div>
+        <div class="time-box"><span>Koniec astro noci (-18°)</span><strong id="astroDawn">--:--</strong></div>
+        <div class="time-box"><span>Východ Slnka</span><strong id="sunRise">--:--</strong></div>
+      </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
       <div class="drawer-grid">
@@ -261,25 +295,27 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
     </div></div></div>
   </div>
 
-  <!-- KARTA 3: MESIAC -->
-  <div class="card interactive" id="moonCard" data-card="moon">
-    <div class="card-label">
-      <span>🌙 Mesiac &amp; rušenie jasom</span>
-      <button type="button" class="card-toggle" aria-expanded="false">▾ Výška v noci</button>
-    </div>
-    <div class="moon-head">
-      <svg class="moon-svg" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
-        <path id="moonLitPath" fill="var(--moon-lit)" d=""/>
-      </svg>
-      <div>
-        <div class="verdict-text"><span id="moonIllum">--%</span> &bull; <span id="moonPhaseName">--</span></div>
-        <div id="moonHorizonBadge" class="moon-badge c-good">Počítam polohu...</div>
+  <!-- KARTA 4: MESIAC -->
+  <div class="card interactive" id="moonCard">
+    <div class="card-main">
+      <div class="card-label">
+        <span>🌙 Mesiac &amp; rušenie jasom</span>
+        <button type="button" class="card-toggle" aria-expanded="false">▾ Výška v noci</button>
       </div>
-    </div>
-    <div class="astro-times">
-      <div class="time-box"><span>Východ Mesiaca</span><strong id="moonRise">--:--</strong></div>
-      <div class="time-box"><span>Západ Mesiaca</span><strong id="moonSet">--:--</strong></div>
+      <div class="moon-head">
+        <svg class="moon-svg" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+          <path id="moonLitPath" fill="var(--moon-lit)" d=""/>
+        </svg>
+        <div>
+          <div class="verdict-text"><span id="moonIllum">--%</span> &bull; <span id="moonPhaseName">--</span></div>
+          <div id="moonHorizonBadge" class="moon-badge c-good">Počítam polohu...</div>
+        </div>
+      </div>
+      <div class="astro-times">
+        <div class="time-box"><span>Východ Mesiaca</span><strong id="moonRise">--:--</strong></div>
+        <div class="time-box"><span>Západ Mesiaca</span><strong id="moonSet">--:--</strong></div>
+      </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
       <div style="display:flex;justify-content:space-between"><span>Výška Mesiaca nad obzorom (18:00 – 06:00)</span><span id="moonMaxAlt">Max: --°</span></div>
@@ -289,47 +325,51 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
 </section>
 
 <section class="space-grid">
-  <!-- KARTA 4: POLÁRNA ŽIARA -->
-  <div class="card interactive" id="auroraCard" data-card="aurora">
-    <div class="card-label">
-      <span>🌌 Polárna žiara &amp; geomagnetická aktivita (NOAA)</span>
-      <button type="button" class="card-toggle" aria-expanded="false">▾ 48h graf</button>
+  <!-- KARTA 5: POLÁRNA ŽIARA -->
+  <div class="card interactive" id="auroraCard">
+    <div class="card-main">
+      <div class="card-label">
+        <span>🌌 Polárna žiara &amp; geomagnetická aktivita (NOAA)</span>
+        <button type="button" class="card-toggle" aria-expanded="false">▾ 48h graf</button>
+      </div>
+      <div class="score-row">
+        <div class="big-score" id="kpCurrent" style="font-size:2.4rem">Kp --</div>
+        <div><div class="verdict-text" id="kpStatus">Načítavam slnečný vietor...</div><div class="verdict-sub" id="kpForecastMax">Max. predpoveď: --</div></div>
+      </div>
+      <div class="kp-bar-wrap"><div class="kp-bar-fill" id="kpBar"></div></div>
+      <div class="verdict-sub" style="font-size:.78rem">Pre strednú Európu (~48–50° s. š.) začína šanca na fotenie pri <strong>Kp &ge; 6.0</strong> (G2), voľným okom pri <strong>Kp &ge; 7.5</strong>.</div>
     </div>
-    <div class="score-row">
-      <div class="big-score" id="kpCurrent" style="font-size:2.4rem">Kp --</div>
-      <div><div class="verdict-text" id="kpStatus">Načítavam slnečný vietor...</div><div class="verdict-sub" id="kpForecastMax">Max. predpoveď: --</div></div>
-    </div>
-    <div class="kp-bar-wrap"><div class="kp-bar-fill" id="kpBar"></div></div>
-    <div class="verdict-sub" style="font-size:.78rem">Pre strednú Európu (~48–50° s. š.) začína šanca na fotenie pri <strong>Kp &ge; 6.0</strong> (G2), voľným okom pri <strong>Kp &ge; 7.5</strong>.</div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
       <div style="display:flex;justify-content:space-between"><span>Predpoveď Kp indexu (3h bloky NOAA)</span><span>G2 = Kp 6+</span></div>
       <div class="mini-chart" id="kpChart"></div>
     </div></div></div>
   </div>
 
-  <!-- KARTA 5: ISS -->
-  <div class="card interactive" id="issCard" data-card="iss">
-    <div class="card-label">
-      <span>🛰️ ISS &amp; jasné prelety družíc</span>
-      <button type="button" class="card-toggle" aria-expanded="false">▾ Azimut &amp; smer</button>
-    </div>
-    <div class="astro-times">
-      <div class="time-box">
-        <span>Vzdialenosť ISS od teba</span>
-        <strong id="issDist">-- km</strong>
-        <div id="issTrend" style="font-size:.72rem;color:var(--muted);margin-top:2px">Sledujem pohyb...</div>
+  <!-- KARTA 6: ISS -->
+  <div class="card interactive" id="issCard">
+    <div class="card-main">
+      <div class="card-label">
+        <span>🛰️ ISS &amp; jasné prelety družíc</span>
+        <button type="button" class="card-toggle" aria-expanded="false">▾ Azimut &amp; smer</button>
       </div>
-      <div class="time-box">
-        <span>Výška &amp; rýchlosť</span>
-        <strong id="issAlt">-- km &bull; -- km/h</strong>
-        <div id="issElev" style="font-size:.72rem;color:var(--muted);margin-top:2px">Uhol nad obzorom: --°</div>
+      <div class="astro-times">
+        <div class="time-box">
+          <span>Vzdialenosť ISS od teba</span>
+          <strong id="issDist">-- km</strong>
+          <div id="issTrend" style="font-size:.72rem;color:var(--muted);margin-top:2px">Sledujem pohyb...</div>
+        </div>
+        <div class="time-box">
+          <span>Výška &amp; rýchlosť</span>
+          <strong id="issAlt">-- km &bull; -- km/h</strong>
+          <div id="issElev" style="font-size:.72rem;color:var(--muted);margin-top:2px">Uhol nad obzorom: --°</div>
+        </div>
       </div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:4px">
-      <span class="verdict-sub" id="issCoords">Poloha ISS: načítavam...</span>
-      <div style="display:flex;gap:6px">
-        <a id="issPassLink" href="https://www.heavens-above.com/PassSummary.aspx?satid=25544" target="_blank" rel="noopener" class="btn btn-sm btn-accent">📅 Časy preletov ISS ↗</a>
-        <a id="starlinkLink" href="https://www.heavens-above.com/" target="_blank" rel="noopener" class="btn btn-sm">✨ Družice ↗</a>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <span class="verdict-sub" id="issCoords">Poloha ISS: načítavam...</span>
+        <div style="display:flex;gap:6px">
+          <a id="issPassLink" href="https://www.heavens-above.com/PassSummary.aspx?satid=25544" target="_blank" rel="noopener" class="btn btn-sm btn-accent">📅 Časy preletov ISS ↗</a>
+          <a id="starlinkLink" href="https://www.heavens-above.com/" target="_blank" rel="noopener" class="btn btn-sm">✨ Družice ↗</a>
+        </div>
       </div>
     </div>
     <div class="card-drawer"><div class="card-drawer-inner"><div class="drawer-box">
@@ -345,7 +385,7 @@ footer{text-align:center;margin-top:40px;font-size:.8rem;color:var(--muted)}
 
 <div class="day-tabs" id="dayTabs"></div>
 <div class="table-wrap"><table>
-  <thead><tr><th>Čas</th><th>Astro Index</th><th>Celková oblačnosť</th><th>Nízka / Stredná / Vysoká</th><th>Teplota</th><th>Rosný bod (riziko)</th><th>Vietor (nárazy)</th><th>Viditeľnosť</th></tr></thead>
+  <thead><tr><th>Čas</th><th>Astro Index</th><th>Celková oblačnosť</th><th>Nízka / Stredná / Vysoká</th><th>Teplota (pocitovo)</th><th>Rosný bod (riziko)</th><th>Vietor (nárazy)</th><th>Viditeľnosť</th></tr></thead>
   <tbody id="hourlyBody"><tr><td colspan="8" style="padding:24px;color:var(--muted)">Načítavam meteorologické dáta...</td></tr></tbody>
 </table></div>
 
@@ -617,6 +657,26 @@ function formatDur(ms){
   var h=Math.floor(mins/60),m=mins%60;
   return h>0?(h+" h "+m+" min"):(m+" min");
 }
+function wmoDesc(code){
+  if(code===0)return "Jasno";
+  if(code<=2)return "Polojasno";
+  if(code===3)return "Zamračené";
+  if(code===45||code===48)return "Hmla / námraza";
+  if(code>=51&&code<=57)return "Mrholenie";
+  if(code>=61&&code<=67)return "Dážď";
+  if(code>=71&&code<=77)return "Sneženie";
+  if(code>=80&&code<=82)return "Prehánky";
+  if(code>=85&&code<=86)return "Sneh. prehánky";
+  if(code>=95)return "Búrka";
+  return "Oblačno";
+}
+function dressAdvice(minApp){
+  if(minApp<=-12)return "🥶 Extra zima — termo prádlo a teplé rukavice nutnosť";
+  if(minApp<=-5)return "❄️ Poriadna zima — zimná bunda, čiapka a rukavice";
+  if(minApp<=2)return "🧥 Len taká bežná zima okolo nuly — stačí teplejšia bunda";
+  if(minApp<=9)return "🧣 Chladnejšia noc — mikina a ľahšia bunda";
+  return "👕 Príjemne teplo — netreba naobliekať vrstvy";
+}
 function moonPhaseName(p){
   if(p<.03||p>.97)return "Nov (ideálne)";
   if(p<.22)return "Dorastajúci kosáčik";
@@ -772,7 +832,7 @@ async function loadWeather(){
   $("hourlyBody").innerHTML='<tr><td colspan="8" style="padding:24px;color:var(--muted)">Načítavam meteorologické dáta...</td></tr>';
   try{
     var url="https://api.open-meteo.com/v1/forecast?latitude="+currentLat+"&longitude="+currentLon+
-      "&hourly=temperature_2m,dew_point_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,visibility"+
+      "&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,visibility"+
       "&timezone=auto&forecast_days=7&wind_speed_unit=kmh";
     var data=await (await fetch(url)).json();
     if(my!==loadSeq)return;
@@ -874,7 +934,7 @@ function updateNightTimeline(){
     nowDot.style.left=pct.toFixed(1)+"%";
     if(now<sSet.getTime())cdEl.textContent="Západ Slnka za "+formatDur(sSet.getTime()-now);
     else if(dusk&&now<dusk.getTime())cdEl.textContent="Súmrak • astro tma za "+formatDur(dusk.getTime()-now);
-    else if(dusk&&dawn&&now<=dawn.getTime())cdEl.textContent="🌑 Prebieha astro tma • končí za "+formatDur(dawn.getTime()-now);
+    else if(dusk&&dawn&&now<=dawn.getTime())cdEl.textContent="🌑 Astro tma • končí za "+formatDur(dawn.getTime()-now);
     else if(now<sRise.getTime())cdEl.textContent="Ranný súmrak • východ za "+formatDur(sRise.getTime()-now);
     else cdEl.textContent="Slnko už vyšlo";
   }else{
@@ -903,7 +963,7 @@ function renderNight(){
     tabs.appendChild(btn);
   });
 
-  // Karta 1: Astro Index + faktory + detail
+  // KARTA 1: Astro Index + faktory + detail
   var scoreCard=$("scoreCard"),factorsEl=$("scoreFactors");
   scoreCard.classList.remove("card-good","card-mid");
   factorsEl.textContent="";
@@ -928,7 +988,6 @@ function renderNight(){
     if(avgMoon>0)addTag("-"+avgMoon+" % Mesiac",avgMoon>18?"bad":"warn");
     if(avgWind>0)addTag("-"+avgWind+" % vietor","warn");
 
-    // Detail karty 1
     var w0=best.rows[0].idx;
     $("detClouds").textContent=Math.round(weather.cloud_cover_low[w0])+" / "+Math.round(weather.cloud_cover_mid[w0])+" / "+Math.round(weather.cloud_cover_high[w0])+" %";
     var minSpread=Math.min.apply(null,best.rows.map(function(r){return weather.temperature_2m[r.idx]-weather.dew_point_2m[r.idx]}));
@@ -945,7 +1004,46 @@ function renderNight(){
     $("detClouds").textContent="--";$("detDew").textContent="--";$("detWind").textContent="--";
   }
 
-  // Karta 2: Astronomická noc + súmraky
+  // KARTA 2: Obyčajné počasie & teplota v noci
+  if(n.rows.length>0){
+    var temps=n.rows.map(function(r){return weather.temperature_2m[r.idx]});
+    var apps=n.rows.map(function(r){return weather.apparent_temperature[r.idx]});
+    var minT=Math.min.apply(null,temps),maxT=Math.max.apply(null,temps);
+    var minA=Math.min.apply(null,apps);
+    var totalPrecip=n.rows.reduce(function(a,r){return a+(weather.precipitation[r.idx]||0)},0);
+    var maxProb=Math.max.apply(null,n.rows.map(function(r){return weather.precipitation_probability[r.idx]||0}));
+    var avgHum=Math.round(n.rows.reduce(function(a,r){return a+(weather.relative_humidity_2m[r.idx]||0)},0)/n.rows.length);
+    var avgWind=Math.round(n.rows.reduce(function(a,r){return a+(weather.wind_speed_10m[r.idx]||0)},0)/n.rows.length);
+    var midRow=n.rows[Math.floor(n.rows.length/2)];
+    var condTxt=wmoDesc(weather.weather_code[midRow.idx]);
+
+    $("weatherTempRange").textContent=Math.round(minT)+"° / "+Math.round(maxT)+"°";
+    $("weatherDressVerdict").textContent=dressAdvice(minA);
+    $("weatherFeelsLike").textContent="Pocitovo až "+minA.toFixed(1)+" °C (pri vetre)";
+    $("weatherPrecip").textContent=condTxt+" • "+totalPrecip.toFixed(1)+" mm ("+maxProb+" %)";
+    $("weatherHumWind").textContent=avgHum+" % • "+avgWind+" km/h";
+
+    // Graf teploty v detaile
+    var tChart=$("tempChart");tChart.textContent="";
+    var spanT=Math.max(4,(maxT-minT)+3);
+    var baseT=minT-1.5;
+    n.rows.forEach(function(r){
+      var tVal=weather.temperature_2m[r.idx];
+      var aVal=weather.apparent_temperature[r.idx];
+      var col=document.createElement("div");col.className="mini-bar-col";
+      var hh=r.time.toLocaleTimeString("sk-SK",{hour:"2-digit",timeZone:tz});
+      col.title=hh+":00 — "+tVal.toFixed(1)+" °C (pocitovo "+aVal.toFixed(1)+" °C)";
+      var b=document.createElement("div");
+      b.className="mini-bar"+(tVal<=0?" cold":"");
+      var pct=Math.max(12,Math.min(96,((tVal-baseT)/spanT)*100));
+      b.style.height=pct+"%";
+      var l=document.createElement("div");l.className="mini-bar-lbl";l.textContent=hh;
+      col.appendChild(b);col.appendChild(l);tChart.appendChild(col);
+    });
+    $("tempChartRange").textContent="Min "+minT.toFixed(1)+" °C • Max "+maxT.toFixed(1)+" °C";
+  }
+
+  // KARTA 3: Astronomická noc + súmraky
   $("sunSet").textContent=formatTime(n.s1.sunset);
   $("astroDusk").textContent=formatTime(n.s1.night);
   $("astroDawn").textContent=formatTime(n.s2.nightEnd);
@@ -955,7 +1053,7 @@ function renderNight(){
   $("twAstro").textContent=formatTime(n.s1.night)+" / "+formatTime(n.s2.nightEnd);
   updateNightTimeline();
 
-  // Karta 3: Mesiac + SVG + hodinový graf výšky
+  // KARTA 4: Mesiac + SVG + hodinový graf výšky
   var mid=new Date((n.s1.sunset?n.s1.sunset.getTime():n.noon.getTime()+6*36e5)+4*36e5);
   var ill=AstroMath.getMoonIllumination(mid);
   $("moonIllum").textContent=Math.round(ill.fraction*100)+"%";
@@ -977,7 +1075,6 @@ function renderNight(){
   $("moonRise").textContent=formatTime(mt.rise);
   $("moonSet").textContent=formatTime(mt.set);
 
-  // Graf výšky Mesiaca v noci
   var mChart=$("moonChart");mChart.textContent="";
   var maxMAlt=-90;
   n.rows.forEach(function(r){
@@ -1000,11 +1097,12 @@ function renderNight(){
     var vis=w.visibility[i]!=null?Math.round(w.visibility[i]/1000)+" km":"--";
     var darkRow=r.dark||(!n.s1.night&&r.sunDown);
     var hh=r.time.toLocaleTimeString("sk-SK",{hour:"2-digit",minute:"2-digit",timeZone:tz});
+    var tStr=w.temperature_2m[i].toFixed(1)+' °C <span style="color:var(--muted)">('+w.apparent_temperature[i].toFixed(0)+'°)</span>';
     return '<tr class="'+(darkRow?"":"dim")+'"><td><strong>'+hh+'</strong></td>'+
       '<td>'+(darkRow?pill(r.score+"%",cls(r.score,60,35)):'<span style="color:var(--muted)">svetlo</span>')+'</td>'+
       '<td>'+pill(Math.round(w.cloud_cover[i])+"%",cls(w.cloud_cover[i],25,60,true))+'</td>'+
       '<td>'+Math.round(w.cloud_cover_low[i])+' / '+Math.round(w.cloud_cover_mid[i])+' / '+Math.round(w.cloud_cover_high[i])+' %</td>'+
-      '<td>'+w.temperature_2m[i].toFixed(1)+' °C</td>'+
+      '<td>'+tStr+'</td>'+
       '<td>'+pill(spread.toFixed(1)+' °C',spread<2?"c-bad":spread<4?"c-mid":"c-good")+'</td>'+
       '<td>'+Math.round(w.wind_speed_10m[i])+' ('+gust+') km/h</td>'+
       '<td>'+vis+'</td></tr>';
