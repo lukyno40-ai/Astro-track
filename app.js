@@ -76,15 +76,15 @@ var currentName=urlParams.get("name")||"Malá Fatra (Vrátna)";
 var weather=null,tz="Europe/Bratislava",utcOffset=0,selectedNight=0,loadSeq=0;
 var prevIss=null,nightContext={moonIll:0,minSpread:5};
 
-var DEFAULT_PRESETS=[
-  {lat:49.18,lon:19.03,name:"Malá Fatra (Vrátna)",short:"Malá Fatra"},
-  {lat:48.575,lon:19.528,name:"Hriňová / Poľana",short:"Hriňová / Poľana"},
-  {lat:49.045,lon:22.256,name:"Poloniny (SK)",short:"Poloniny (SK)"},
-  {lat:48.884,lon:19.124,name:"Veľká Fatra (SK)",short:"Veľká Fatra (SK)"},
-  {lat:48.774,lon:19.988,name:"Muránska planina",short:"Muránska planina"},
-  {lat:49.493,lon:18.431,name:"Beskydy (CZ/SK)",short:"Beskydy (CZ/SK)"},
-  {lat:50.818,lon:15.356,name:"Jizerky (CZ)",short:"Jizerky (CZ)"},
-  {lat:49.992,lon:13.232,name:"Manětín (CZ)",short:"Manětín (CZ)"}
+var DARK_SKY_AREAS=[
+  {lat:49.18,lon:19.03,name:"Malá Fatra (Vrátna)"},
+  {lat:48.575,lon:19.528,name:"Hriňová / Poľana"},
+  {lat:49.045,lon:22.256,name:"Poloniny (SK)"},
+  {lat:48.884,lon:19.124,name:"Veľká Fatra (SK)"},
+  {lat:48.774,lon:19.988,name:"Muránska planina"},
+  {lat:49.493,lon:18.431,name:"Beskydy (CZ/SK)"},
+  {lat:50.818,lon:15.356,name:"Jizerky (CZ)"},
+  {lat:49.992,lon:13.232,name:"Manětín (CZ)"}
 ];
 
 var METEORS=[
@@ -154,6 +154,32 @@ $("redModeBtn").onclick=function(){
   $("redModeBtn").textContent=document.body.classList.contains("red-mode")?"🔵 Štandardný režim":"🔴 Nočný režim";
 };
 
+/* ---------- Roletka: Tmavé oblasti SK/CZ ---------- */
+function initDarkSkySelect(){
+  var sel=$("darkSkySelect");
+  DARK_SKY_AREAS.forEach(function(p,idx){
+    var opt=document.createElement("option");
+    opt.value=String(idx);
+    opt.textContent=p.name;
+    sel.appendChild(opt);
+  });
+  sel.onchange=function(){
+    if(sel.value==="")return;
+    var p=DARK_SKY_AREAS[parseInt(sel.value,10)];
+    if(p){
+      cityInput.value="";
+      setLocation(p.lat,p.lon,p.name);
+    }
+  };
+}
+function syncDarkSkySelect(){
+  var sel=$("darkSkySelect");
+  var matchIdx=DARK_SKY_AREAS.findIndex(function(p){
+    return Math.abs(p.lat-currentLat)<1e-3&&Math.abs(p.lon-currentLon)<1e-3;
+  });
+  sel.value=matchIdx>=0?String(matchIdx):"";
+}
+
 /* ---------- Astrofoto kalkulačka (NPF & Pravidlo 500) ---------- */
 var SENSORS={
   ff:{crop:1.0,pitch:5.9},
@@ -213,27 +239,26 @@ document.querySelectorAll("#focalPresets .cam-chip").forEach(function(btn){
   };
 });
 
-/* ---------- Vlastné pripnuté lokality (localStorage) ---------- */
+/* ---------- Moje pripnuté lokality (localStorage) ---------- */
 function getCustomLocs(){
   try{return JSON.parse(localStorage.getItem("astro_track_custom_locs")||"[]")}catch(e){return[]}
 }
 function saveCustomLocs(list){
   try{localStorage.setItem("astro_track_custom_locs",JSON.stringify(list))}catch(e){}
 }
-function isLocKnown(lat,lon){
-  var all=DEFAULT_PRESETS.concat(getCustomLocs());
-  return all.some(function(p){return Math.abs(p.lat-lat)<1e-3&&Math.abs(p.lon-lon)<1e-3});
+function isLocPinned(lat,lon){
+  return getCustomLocs().some(function(p){return Math.abs(p.lat-lat)<1e-3&&Math.abs(p.lon-lon)<1e-3});
 }
 function updatePinBtn(){
   var btn=$("pinLocBtn");
-  if(isLocKnown(currentLat,currentLon)){
-    btn.textContent="✓ V zozname";btn.disabled=true;
+  if(isLocPinned(currentLat,currentLon)){
+    btn.textContent="✓ Pripnuté";btn.disabled=true;
   }else{
     btn.textContent="📌 Pripnúť";btn.disabled=false;
   }
 }
 $("pinLocBtn").onclick=function(){
-  if(isLocKnown(currentLat,currentLon))return;
+  if(isLocPinned(currentLat,currentLon))return;
   var list=getCustomLocs();
   var shortName=currentName.split(",")[0].trim();
   list.unshift({lat:currentLat,lon:currentLon,name:currentName,short:shortName});
@@ -244,10 +269,18 @@ $("pinLocBtn").onclick=function(){
 
 function renderPresets(){
   var bar=$("presetsBar");bar.textContent="";
-  var lbl=document.createElement("span");lbl.className="preset-label";lbl.textContent="Lokality:";
+  var lbl=document.createElement("span");lbl.className="preset-label";lbl.textContent="Moje miesta:";
   bar.appendChild(lbl);
 
   var customs=getCustomLocs();
+  if(!customs.length){
+    var empty=document.createElement("span");
+    empty.className="preset-empty";
+    empty.textContent="zatiaľ žiadne — vyhľadaj obec a klikni na 📌 Pripnúť";
+    bar.appendChild(empty);
+    return;
+  }
+
   customs.forEach(function(p,idx){
     var chip=document.createElement("div");
     chip.className="chip"+(Math.abs(p.lat-currentLat)<1e-3&&Math.abs(p.lon-currentLon)<1e-3?" active":"");
@@ -260,15 +293,6 @@ function renderPresets(){
       renderPresets();updatePinBtn();
     });
     chip.appendChild(txt);chip.appendChild(del);
-    chip.onclick=function(){setLocation(p.lat,p.lon,p.name)};
-    chip.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();setLocation(p.lat,p.lon,p.name)}};
-    bar.appendChild(chip);
-  });
-
-  DEFAULT_PRESETS.forEach(function(p){
-    var chip=document.createElement("div");
-    chip.className="chip"+(Math.abs(p.lat-currentLat)<1e-3&&Math.abs(p.lon-currentLon)<1e-3?" active":"");
-    chip.tabIndex=0;chip.textContent=p.short;
     chip.onclick=function(){setLocation(p.lat,p.lon,p.name)};
     chip.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();setLocation(p.lat,p.lon,p.name)}};
     bar.appendChild(chip);
@@ -343,12 +367,13 @@ function wmoDesc(code){
   if(code>=95)return "Búrka";
   return "Oblačno";
 }
-function dressAdvice(minApp){
-  if(minApp<=-12)return "🥶 Extra zima — termo prádlo a teplé rukavice nutnosť";
-  if(minApp<=-5)return "❄️ Poriadna zima — zimná bunda, čiapka a rukavice";
-  if(minApp<=2)return "🧥 Len taká bežná zima okolo nuly — stačí teplejšia bunda";
-  if(minApp<=9)return "🧣 Chladnejšia noc — mikina a ľahšia bunda";
-  return "👕 Príjemne teplo — netreba naobliekať vrstvy";
+function gearAdvice(minT,drop){
+  if(minT<=-5&&drop>=6)return "🥶 Mráz + pokles -"+drop.toFixed(0)+" °C — temperuj 30 min, baterky do vrecka";
+  if(minT<=-5)return "🔋 Silný mráz — Li-Ion baterky rýchlo padajú, náhradné drž v teple";
+  if(drop>=6)return "🌡️ Prudký pokles (-"+drop.toFixed(0)+" °C) — nechaj techniku 30 min temperovať";
+  if(minT<=0)return "❄️ Pod nulou — pozor na námrazu na tubuse a stuhnuté káble";
+  if(drop<=3)return "🔭 Tepelne stabilná noc — minimum prúdenia teplého vzduchu okolo skla";
+  return "📷 Pohodové podmienky — stačí 15 min na vyrovnanie teploty optiky";
 }
 function moonPhaseName(p){
   if(p<.03||p>.97)return "Nov (ideálne)";
@@ -494,6 +519,7 @@ function setLocation(lat,lon,name){
   $("issPassLink").href="https://www.heavens-above.com/PassSummary.aspx?satid=25544&lat="+lat.toFixed(4)+"&lng="+lon.toFixed(4);
   $("starlinkLink").href="https://www.heavens-above.com/?lat="+lat.toFixed(4)+"&lng="+lon.toFixed(4);
   $("locHeader").textContent="📍 "+name;
+  syncDarkSkySelect();
   renderPresets();
   updatePinBtn();
   loadWeather();
@@ -505,7 +531,7 @@ async function loadWeather(){
   $("hourlyBody").innerHTML='<tr><td colspan="8" style="padding:24px;color:var(--muted)">Načítavam meteorologické dáta...</td></tr>';
   try{
     var url="https://api.open-meteo.com/v1/forecast?latitude="+currentLat+"&longitude="+currentLon+
-      "&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,visibility"+
+      "&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,visibility,pressure_msl"+
       "&timezone=auto&forecast_days=7&wind_speed_unit=kmh";
     var data=await (await fetch(url)).json();
     if(my!==loadSeq)return;
@@ -679,24 +705,63 @@ function renderNight(){
     nightContext.minSpread=5;
   }
 
-  // KARTA 2: Obyčajné počasie & teplota v noci
+  // KARTA 2: Teplota, rosa & technika v noci
   if(n.rows.length>0){
+    var nightRows=n.rows.filter(function(r){return r.sunDown});
+    if(!nightRows.length)nightRows=n.rows;
+
     var temps=n.rows.map(function(r){return weather.temperature_2m[r.idx]});
     var apps=n.rows.map(function(r){return weather.apparent_temperature[r.idx]});
     var minT=Math.min.apply(null,temps),maxT=Math.max.apply(null,temps);
     var minA=Math.min.apply(null,apps);
-    var totalPrecip=n.rows.reduce(function(a,r){return a+(weather.precipitation[r.idx]||0)},0);
-    var maxProb=Math.max.apply(null,n.rows.map(function(r){return weather.precipitation_probability[r.idx]||0}));
-    var avgHum=Math.round(n.rows.reduce(function(a,r){return a+(weather.relative_humidity_2m[r.idx]||0)},0)/n.rows.length);
-    var avgWind=Math.round(n.rows.reduce(function(a,r){return a+(weather.wind_speed_10m[r.idx]||0)},0)/n.rows.length);
-    var midRow=n.rows[Math.floor(n.rows.length/2)];
+    var eveningT=temps[0];
+    var drop=Math.max(0,eveningT-minT);
+
+    var minNightSpread=Math.min.apply(null,nightRows.map(function(r){
+      return weather.temperature_2m[r.idx]-weather.dew_point_2m[r.idx];
+    }));
+    var totalPrecip=nightRows.reduce(function(a,r){return a+(weather.precipitation[r.idx]||0)},0);
+    var maxProb=Math.max.apply(null,nightRows.map(function(r){return weather.precipitation_probability[r.idx]||0}));
+    var maxNightGust=Math.max.apply(null,nightRows.map(function(r){return weather.wind_gusts_10m[r.idx]||0}));
+    var avgHum=Math.round(nightRows.reduce(function(a,r){return a+(weather.relative_humidity_2m[r.idx]||0)},0)/nightRows.length);
+    var midRow=nightRows[Math.floor(nightRows.length/2)];
     var condTxt=wmoDesc(weather.weather_code[midRow.idx]);
 
     $("weatherTempRange").textContent=Math.round(minT)+"° / "+Math.round(maxT)+"°";
-    $("weatherDressVerdict").textContent=dressAdvice(minA);
-    $("weatherFeelsLike").textContent="Pocitovo až "+minA.toFixed(1)+" °C (pri vetre)";
-    $("weatherPrecip").textContent=condTxt+" • "+totalPrecip.toFixed(1)+" mm ("+maxProb+" %)";
-    $("weatherHumWind").textContent=avgHum+" % • "+avgWind+" km/h";
+    $("weatherGearVerdict").textContent=gearAdvice(minT,drop);
+    $("weatherThermalDrop").textContent="Večer "+eveningT.toFixed(1)+" °C → min. "+minT.toFixed(1)+" °C (spád -"+drop.toFixed(1)+" °C)";
+
+    if(minNightSpread<1.5){
+      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Vysoké riziko rosy";
+    }else if(minNightSpread<3.0){
+      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Stredné (vyhrievanie)";
+    }else{
+      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Bezpečné (suchý vzduch)";
+    }
+
+    if(totalPrecip>=0.2||maxProb>=50){
+      $("weatherTripod").textContent=condTxt+" ("+totalPrecip.toFixed(1)+" mm) • "+Math.round(maxNightGust)+" km/h";
+    }else if(maxNightGust>=30){
+      $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (trasie sklá)";
+    }else if(maxNightGust>=18){
+      $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (mierny vietor)";
+    }else{
+      $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (statív pevný)";
+    }
+
+    if(weather.pressure_msl){
+      var presses=nightRows.map(function(r){return weather.pressure_msl[r.idx]}).filter(function(v){return v!=null});
+      if(presses.length){
+        var avgP=Math.round(presses.reduce(function(a,v){return a+v},0)/presses.length);
+        var pDiff=presses[presses.length-1]-presses[0];
+        var pTrend=pDiff>=2?"↗ stúpa":pDiff<=-2?"↘ klesá":"→ stály";
+        $("weatherPressure").textContent=avgP+" hPa ("+pTrend+")";
+      }else{
+        $("weatherPressure").textContent="--";
+      }
+    }
+    $("weatherFeelsMin").textContent=minA.toFixed(1)+" °C";
+    $("weatherHumAvg").textContent=avgHum+" %";
 
     var tChart=$("tempChart");tChart.textContent="";
     var spanT=Math.max(4,(maxT-minT)+3);
@@ -803,6 +868,7 @@ function renderMeteors(){
 }
 
 /* ---------- Štart ---------- */
+initDarkSkySelect();
 loadCamPrefs();
 updateCamCalc();
 renderMeteors();
