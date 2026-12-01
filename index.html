@@ -13,7 +13,11 @@
 <body>
 <header id="mainHeader"><div class="container topbar">
   <div class="brand-center"><div class="logo">Astro Track</div><div class="logo-sub">Radar nočnej oblohy &amp; podmienok na pozorovanie</div></div>
-  <div class="header-actions"><button class="btn" id="redModeBtn" title="Prepne do červeného svetla pre prácu pri ďalekohľade">🔴 Nočný režim</button></div>
+  <div class="header-actions">
+    <button class="btn" id="resetLayoutBtn" style="display:none" title="Vráti pôvodné poradie kariet">↺ Reset</button>
+    <button class="btn" id="layoutModeBtn" title="Umožní presúvať karty podľa seba">🧩 Rozloženie</button>
+    <button class="btn" id="redModeBtn" title="Prepne do červeného svetla pre prácu pri ďalekohľade">🔴 Nočný režim</button>
+  </div>
 </div></header>
 
 <main class="container">
@@ -34,9 +38,16 @@
   <div class="presets" id="presetsBar"></div>
 </section>
 
-<section class="hero-grid">
+<section class="hero-grid" id="topCardsGrid">
   <!-- KARTA 1: ASTRO INDEX -->
-  <div class="card interactive" id="scoreCard">
+  <div class="card interactive" id="scoreCard" data-card-id="scoreCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div>
         <div class="card-label">
@@ -67,7 +78,14 @@
   </div>
 
   <!-- KARTA 2: TEPLOTA, ROSA & TECHNIKA V NOCI -->
-  <div class="card interactive" id="weatherCard">
+  <div class="card interactive" id="weatherCard" data-card-id="weatherCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div>
         <div class="card-label">
@@ -99,7 +117,14 @@
   </div>
 
   <!-- KARTA 3: ASTRONOMICKÁ NOC -->
-  <div class="card interactive" id="nightCard">
+  <div class="card interactive" id="nightCard" data-card-id="nightCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">
         <span>🌑 Astronomická noc (skutočná tma)</span>
@@ -131,7 +156,14 @@
   </div>
 
   <!-- KARTA 4: MESIAC -->
-  <div class="card interactive" id="moonCard">
+  <div class="card interactive" id="moonCard" data-card-id="moonCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">
         <span>🌙 Mesiac &amp; rušenie jasom</span>
@@ -163,11 +195,16 @@
       <div class="mini-chart" id="moonChart"></div>
     </div></div></div>
   </div>
-</section>
 
-<section class="space-grid">
   <!-- KARTA 5: POLÁRNA ŽIARA -->
-  <div class="card interactive" id="auroraCard">
+  <div class="card interactive" id="auroraCard" data-card-id="auroraCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">
         <span>🌌 Polárna žiara &amp; geomagnetická aktivita (NOAA)</span>
@@ -187,7 +224,14 @@
   </div>
 
   <!-- KARTA 6: ISS -->
-  <div class="card interactive" id="issCard">
+  <div class="card interactive" id="issCard" data-card-id="issCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">
         <span>🛰️ ISS &amp; jasné prelety družíc</span>
@@ -230,9 +274,16 @@
   <tbody id="hourlyBody"><tr><td colspan="8" style="padding:24px;color:var(--muted)">Načítavam meteorologické dáta...</td></tr></tbody>
 </table></div>
 
-<section class="bottom-grid">
+<section class="bottom-grid" id="bottomCardsGrid">
   <!-- SPODNÁ KARTA 1: ASTROFOTO KALKULAČKA -->
-  <div class="card">
+  <div class="card" id="calcCard" data-card-id="calcCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">
         <span>📷 Astrofoto kalkulačka (expozícia bez čiarok)</span>
@@ -287,7 +338,14 @@
   </div>
 
   <!-- SPODNÁ KARTA 2: RÝCHLE NASTAVENIE FOŤÁKU -->
-  <div class="card">
+  <div class="card" id="camTipsCard" data-card-id="camTipsCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">🎛️ Rýchle nastavenie foťáku do tmy</div>
       <div style="font-size:.85rem;color:var(--muted);line-height:1.62">
@@ -300,7 +358,14 @@
   </div>
 
   <!-- SPODNÁ KARTA 3: METEORICKÉ ROJE -->
-  <div class="card">
+  <div class="card" id="meteorsCard" data-card-id="meteorsCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">☄️ Hlavné meteorické roje v roku</div>
       <div id="meteorList"></div>
@@ -308,7 +373,14 @@
   </div>
 
   <!-- SPODNÁ KARTA 4: AKO ČÍTAŤ ASTRO TRACK -->
-  <div class="card">
+  <div class="card" id="guideCard" data-card-id="guideCard">
+    <div class="card-move-bar">
+      <span class="drag-handle">⠿ Presuň kartu</span>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-dir="-1" title="Posunúť skôr">◀</button>
+        <button type="button" class="move-btn" data-dir="1" title="Posunúť neskôr">▶</button>
+      </div>
+    </div>
     <div class="card-main">
       <div class="card-label">📡 Ako čítať Astro Track</div>
       <div style="font-size:.85rem;color:var(--muted);line-height:1.62">
