@@ -1,11 +1,9 @@
 {
-  "name": "Astro Track",
-  "short_name": "Astro Track",
-  "description": "Radar nočnej oblohy a podmienok na pozorovanie",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "AstroTrack.eu — Night Sky & Astrophotography Radar",
+  "short_name": "AstroTrack",
+  "description": "Night sky conditions, cloud layers, astronomical darkness, moon phase, aurora Kp and astrophotography exposure calculator.",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#070a10",
   "theme_color": "#070a10",
   "icons": [
