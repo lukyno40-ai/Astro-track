@@ -22,20 +22,20 @@ body.red-mode header{background:rgba(8,0,0,.96)}
 .brand-center{grid-column:2;text-align:center;display:flex;flex-direction:column;align-items:center}
 .logo{font-size:1.35rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;line-height:1.1}
 .logo-sub{font-size:.72rem;letter-spacing:.08em;color:var(--muted);margin-top:3px;font-weight:500}
-.header-actions{grid-column:3;justify-self:end}
-@media(max-width:680px){
+.header-actions{grid-column:3;justify-self:end;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){
   .topbar{grid-template-columns:1fr;text-align:center;min-height:auto;padding-block:8px;gap:6px}
   .brand-center{grid-column:1}
   .logo{font-size:1.15rem}
   .logo-sub{font-size:.68rem;margin-top:1px}
-  .header-actions{grid-column:1;justify-self:center}
+  .header-actions{grid-column:1;justify-self:center;justify-content:center}
   .header-actions .btn{padding:5px 11px;font-size:.8rem}
 }
 
 .btn{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px 13px;border-radius:8px;cursor:pointer;font-size:.86rem;font-weight:600;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn:hover:not(:disabled){background:var(--surface-2);border-color:var(--accent)}
 .btn:disabled{opacity:.55;cursor:default}
-.btn:focus-visible,.chip:focus-visible,.day-tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card-toggle:focus-visible,.v-pill:focus-visible,.r-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,.day-tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card-toggle:focus-visible,.v-pill:focus-visible,.r-tab:focus-visible,.move-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn-accent{background:var(--accent);color:#05080f;border-color:var(--accent);font-weight:700}
 body.red-mode .btn-accent{color:#000}
 .btn-sm{padding:5px 10px;font-size:.8rem}
@@ -61,17 +61,16 @@ input[type=number],select{padding:7px 10px;font-size:.88rem}
 .chip-del:hover{opacity:1;color:var(--bad)}
 
 /* Symetrické gridy */
-.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:stretch}
-.space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;align-items:stretch}
+.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;align-items:stretch}
 .bottom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px;align-items:stretch}
-@media(max-width:860px){.hero-grid,.space-grid,.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:860px){.hero-grid,.bottom-grid{grid-template-columns:1fr}}
 
 /* Dynamické karty */
 .card{
   position:relative;overflow:hidden;
   background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;
   display:flex;flex-direction:column;justify-content:space-between;
-  transition:border-color .25s,box-shadow .25s
+  transition:border-color .25s,box-shadow .25s,opacity .2s
 }
 .card-main{display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1}
 .card::before{
@@ -90,6 +89,27 @@ body.red-mode .card.interactive:hover{border-color:rgba(239,68,68,.55)}
 body.red-mode .card-good,body.red-mode .card-mid,body.red-mode .card-aurora-alert,body.red-mode .card-iss-near{
   border-color:var(--accent);box-shadow:none
 }
+
+/* Režim presúvania kariet */
+.card-move-bar{
+  display:none;justify-content:space-between;align-items:center;
+  background:var(--bg);border:1px dashed var(--accent);border-radius:8px;
+  padding:5px 10px;margin-bottom:12px;font-size:.75rem;color:var(--accent);font-weight:700
+}
+body.edit-layout .card-move-bar{display:flex}
+body.edit-layout .card{border-style:dashed;border-color:rgba(56,189,248,.55);cursor:grab}
+body.edit-layout .card:active{cursor:grabbing}
+body.edit-layout .card.dragging{opacity:.42;border-color:var(--accent)}
+body.edit-layout .card.drag-over{border-style:solid;border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
+body.edit-layout .card-toggle{display:none}
+.drag-handle{letter-spacing:.04em;user-select:none}
+.move-btns{display:flex;gap:5px}
+.move-btn{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  width:28px;height:24px;border-radius:6px;cursor:pointer;font-size:.75rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;transition:.15s
+}
+.move-btn:hover{border-color:var(--accent);background:var(--accent);color:#05080f}
 
 .card-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card-toggle{
