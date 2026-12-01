@@ -75,6 +75,7 @@ var currentLon=parseFloat(urlParams.get("lon"))||19.03;
 var currentName=urlParams.get("name")||"Malá Fatra (Vrátna)";
 var weather=null,tz="Europe/Bratislava",utcOffset=0,selectedNight=0,loadSeq=0;
 var prevIss=null,nightContext={moonIll:0,minSpread:5};
+var reportSummary=null,selectedVerdict="go";
 
 var DARK_SKY_AREAS=[
   {lat:49.18,lon:19.03,name:"Malá Fatra (Vrátna)"},
@@ -571,6 +572,7 @@ function setLocation(lat,lon,name){
 
 async function loadWeather(){
   var my=++loadSeq;
+  $("reportBtn").disabled=true;
   $("hourlyBody").innerHTML='<tr><td colspan="8" style="padding:24px;color:var(--muted)">Načítavam meteorologické dáta...</td></tr>';
   try{
     var url="https://api.open-meteo.com/v1/forecast?latitude="+currentLat+"&longitude="+currentLon+
@@ -689,6 +691,9 @@ function updateNightTimeline(){
 function renderNight(){
   if(!nights.length)return;
   var n=nights[selectedNight],best=nightBest(n);
+  var dtNight=new Date(n.date+"T12:00:00Z");
+  var nightLabel=selectedNight===0?"Dnes v noci":selectedNight===1?"Zajtra v noci":dtNight.toLocaleDateString("sk-SK",{weekday:"long",day:"numeric",month:"numeric",timeZone:"UTC"});
+  var dateStr=dtNight.toLocaleDateString("sk-SK",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
 
   // Záložky nocí
   var tabs=$("dayTabs");tabs.textContent="";
@@ -710,6 +715,7 @@ function renderNight(){
   scoreCard.classList.remove("card-good","card-mid");
   factorsEl.textContent="";
   var darkRows=n.rows.filter(function(r){return r.dark||(!n.s1.night&&r.sunDown)});
+  var repWindow="Bez astro tmy",repClear="0 h",repClouds="--",repCloudNote="nedostupné",repVis="--";
   if(best){
     var c=best.avg>=65?"score-good":best.avg>=35?"score-mid":"score-bad";
     if(best.avg>=65)scoreCard.classList.add("card-good");
@@ -734,13 +740,18 @@ function renderNight(){
     var avgM=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_mid[r.idx]},0)/best.rows.length);
     var avgH=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_high[r.idx]},0)/best.rows.length);
     var cloudNote=(avgL<=15&&avgM<=15&&avgH<=15)?"čistá obloha":(avgL<=15&&avgM<=20&&avgH>20)?"len vysoké cirry":(avgL>35)?"nízka oblačnosť":"premenlivá";
-    $("cloudLayersSummary").textContent=avgL+" / "+avgM+" / "+avgH+" % ("+cloudNote+")";
+    repClouds=avgL+" / "+avgM+" / "+avgH+" %";
+    repCloudNote=cloudNote.charAt(0).toUpperCase()+cloudNote.slice(1);
+    $("cloudLayersSummary").textContent=repClouds+" ("+cloudNote+")";
 
     var clearHours=darkRows.filter(function(r){return weather.cloud_cover[r.idx]<=25}).length;
-    $("bestWindowInfo").textContent=formatTime(best.from)+" – "+formatTime(best.to)+" (čistých "+clearHours+"/"+darkRows.length+" h)";
+    repWindow=formatTime(best.from)+" – "+formatTime(best.to);
+    repClear="čistých "+clearHours+" z "+darkRows.length+" h";
+    $("bestWindowInfo").textContent=repWindow+" (čistých "+clearHours+"/"+darkRows.length+" h)";
 
     var minVisKm=Math.min.apply(null,best.rows.map(function(r){return weather.visibility[r.idx]!=null?weather.visibility[r.idx]/1000:99}));
-    $("detVis").textContent=minVisKm<99?Math.round(minVisKm)+" km":"--";
+    repVis=minVisKm<99?Math.round(minVisKm)+" km":"--";
+    $("detVis").textContent=repVis;
     var minSpread=Math.min.apply(null,best.rows.map(function(r){return weather.temperature_2m[r.idx]-weather.dew_point_2m[r.idx]}));
     nightContext.minSpread=minSpread;
     var maxGust=Math.max.apply(null,best.rows.map(function(r){return weather.wind_gusts_10m[r.idx]}));
@@ -759,6 +770,7 @@ function renderNight(){
   }
 
   // KARTA 2: Teplota, rosa & technika v noci
+  var repTempRange="--",repDewStr="--",repDewShort="--",repTripodMain="--",repTripodSub="--";
   if(n.rows.length>0){
     var nightRows=n.rows.filter(function(r){return r.sunDown});
     if(!nightRows.length)nightRows=n.rows;
@@ -780,25 +792,38 @@ function renderNight(){
     var midRow=nightRows[Math.floor(nightRows.length/2)];
     var condTxt=wmoDesc(weather.weather_code[midRow.idx]);
 
-    $("weatherTempRange").textContent=Math.round(minT)+"° / "+Math.round(maxT)+"°";
+    repTempRange=Math.round(minT)+"° / "+Math.round(maxT)+"°";
+    $("weatherTempRange").textContent=repTempRange;
     $("weatherGearVerdict").textContent=gearAdvice(minT,drop);
     $("weatherThermalDrop").textContent="Večer "+eveningT.toFixed(1)+" °C → min. "+minT.toFixed(1)+" °C (spád -"+drop.toFixed(1)+" °C)";
 
+    repDewStr="Δ "+minNightSpread.toFixed(1)+" °C";
     if(minNightSpread<1.5){
-      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Vysoké riziko rosy";
+      repDewShort="Vysoké riziko rosy";
+      $("weatherDewRisk").textContent=repDewStr+" • "+repDewShort;
     }else if(minNightSpread<3.0){
-      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Stredné (vyhrievanie)";
+      repDewShort="Stredné riziko rosy";
+      $("weatherDewRisk").textContent=repDewStr+" • Stredné (vyhrievanie)";
     }else{
-      $("weatherDewRisk").textContent="Δ "+minNightSpread.toFixed(1)+" °C • Bezpečné (suchý vzduch)";
+      repDewShort="Suchý vzduch (bez rosy)";
+      $("weatherDewRisk").textContent=repDewStr+" • Bezpečné (suchý vzduch)";
     }
 
     if(totalPrecip>=0.2||maxProb>=50){
-      $("weatherTripod").textContent=condTxt+" ("+totalPrecip.toFixed(1)+" mm) • "+Math.round(maxNightGust)+" km/h";
+      repTripodMain=condTxt+" ("+totalPrecip.toFixed(1)+" mm)";
+      repTripodSub="Nárazy "+Math.round(maxNightGust)+" km/h";
+      $("weatherTripod").textContent=repTripodMain+" • "+Math.round(maxNightGust)+" km/h";
     }else if(maxNightGust>=30){
+      repTripodMain="Nárazy "+Math.round(maxNightGust)+" km/h";
+      repTripodSub="Sucho • trasie dlhé sklá";
       $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (trasie sklá)";
     }else if(maxNightGust>=18){
+      repTripodMain="Nárazy "+Math.round(maxNightGust)+" km/h";
+      repTripodSub="Sucho • mierny vietor";
       $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (mierny vietor)";
     }else{
+      repTripodMain="Nárazy "+Math.round(maxNightGust)+" km/h";
+      repTripodSub="Sucho • statív pevný";
       $("weatherTripod").textContent="Sucho • Nárazy "+Math.round(maxNightGust)+" km/h (statív pevný)";
     }
 
@@ -898,6 +923,29 @@ function renderNight(){
   else impactTxt="Spln — Mesiac, planéty & Ha";
   $("moonPhotoImpact").textContent=impactTxt;
 
+  // Uloženie súhrnu pre hlásenie kamošovi
+  var astroDarkStr=(n.s1.night&&n.s2.nightEnd)?(formatTime(n.s1.night)+" – "+formatTime(n.s2.nightEnd)):"Bez astro tmy";
+  reportSummary={
+    location:currentName,
+    nightLabel:nightLabel,
+    dateStr:dateStr,
+    score:best?best.avg:null,
+    window:repWindow,
+    clearStr:repClear,
+    astroDark:astroDarkStr,
+    clouds:repClouds,
+    cloudNote:repCloudNote,
+    vis:repVis,
+    moonMain:illPct+" % • "+moonPhaseName(ill.phase).replace(/\s*\(.*?\)/,""),
+    moonDark:moonWin.status.replace(/^🌑\s*|^🌕\s*/,""),
+    moonRiseSet:"Východ "+formatTime(mt.rise)+" • Západ "+formatTime(mt.set),
+    tempDew:repTempRange+" • "+repDewStr,
+    dewShort:repDewShort,
+    tripodMain:repTripodMain,
+    tripodSub:repTripodSub
+  };
+  $("reportBtn").disabled=false;
+
   updateCamCalc();
 
   // Hodinová tabuľka
@@ -917,6 +965,389 @@ function renderNight(){
       '<td>'+vis+'</td></tr>';
   }).join("")||'<tr><td colspan="8" style="padding:24px;color:var(--muted)">Pre túto noc nie sú dáta.</td></tr>';
 }
+
+/* ---------- Modal: Predvýjazdové hlásenie (Text + PNG karta) ---------- */
+var VERDICT_META={
+  go:{emoji:"✅",label:"Ber techniku, oplatí sa",stamp:"OPLATÍ SA VYRAZIŤ",color:"#10b981",bg:"rgba(16,185,129,0.16)"},
+  warn:{emoji:"⚠️",label:"Riskneme to na vlastnú zodpovednosť",stamp:"NA VLASTNÉ RIZIKO",color:"#f59e0b",bg:"rgba(245,158,11,0.16)"},
+  no:{emoji:"❌",label:"Dnes nič, sedíme doma",stamp:"DNES OSTAŇ DOMA",color:"#ef4444",bg:"rgba(239,68,68,0.16)"}
+};
+
+function setReportFeedback(msg,isErr){
+  var el=$("reportFeedback");
+  el.textContent=msg||"";
+  el.style.color=isErr?"var(--bad)":"var(--good)";
+}
+
+function buildReportText(){
+  if(!reportSummary)return "";
+  var s=reportSummary,vm=VERDICT_META[selectedVerdict]||VERDICT_META.go;
+  var note=$("reportNoteInput").value.trim();
+  var scoreTxt=s.score!=null?(s.score+" %"):"--";
+  var lines=[
+    "🔭 ASTRO HLÁSENIE — "+s.location+" ("+s.nightLabel+", "+s.dateStr+")",
+    vm.emoji+" Verdikt: "+vm.label+" (Astro Index "+scoreTxt+")"
+  ];
+  if(note)lines.push("💬 Poznámka: "+note);
+  lines.push(
+    "🕒 Najlepšie okno: "+s.window+" ("+s.clearStr+")",
+    "☁️ Obloha (N/S/V): "+s.clouds+" ("+s.cloudNote+")",
+    "🌙 Mesiac: "+s.moonMain+" — "+s.moonDark,
+    "🌡️ Terén: "+s.tempDew+" ("+s.dewShort+"), "+s.tripodMain+" ("+s.tripodSub+")"
+  );
+  if(location.protocol.indexOf("http")===0){
+    lines.push("📍 Poloha v appke: "+location.href);
+  }
+  return lines.join("\n");
+}
+
+function drawRoundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function wrapCanvasLines(ctx,text,maxW,maxLines){
+  var words=String(text).split(/\s+/),lines=[],cur="";
+  for(var i=0;i<words.length;i++){
+    var test=cur?(cur+" "+words[i]):words[i];
+    if(ctx.measureText(test).width<=maxW){
+      cur=test;
+    }else{
+      if(cur)lines.push(cur);
+      cur=words[i];
+      if(lines.length>=maxLines)break;
+    }
+  }
+  if(cur&&lines.length<maxLines)lines.push(cur);
+  if(lines.length===maxLines&&words.length>0){
+    while(ctx.measureText(lines[maxLines-1]).width>maxW&&lines[maxLines-1].length>3){
+      lines[maxLines-1]=lines[maxLines-1].slice(0,-2)+"…";
+    }
+  }
+  return lines;
+}
+
+function renderReportCanvas(){
+  if(!reportSummary)return;
+  var s=reportSummary,vm=VERDICT_META[selectedVerdict]||VERDICT_META.go;
+  var note=$("reportNoteInput").value.trim();
+  var canvas=$("reportCanvas");
+  var W=1080,H=note?1320:1185;
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+
+  // Pozadie nočnej oblohy
+  var bgGrad=ctx.createLinearGradient(0,0,W,H);
+  bgGrad.addColorStop(0,"#060911");
+  bgGrad.addColorStop(0.5,"#0c1424");
+  bgGrad.addColorStop(1,"#070b14");
+  ctx.fillStyle=bgGrad;
+  ctx.fillRect(0,0,W,H);
+
+  // Jemná žiara podľa verdiktu
+  var glow=ctx.createRadialGradient(230,330,20,230,330,420);
+  glow.addColorStop(0,vm.bg);
+  glow.addColorStop(1,"rgba(7,10,16,0)");
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,W,H);
+
+  // Hviezdy na pozadí (deterministické, aby pri písaní neblikali)
+  for(var i=0;i<48;i++){
+    var sx=((i*197+43)%1020)+30;
+    var sy=((i*311+89)%(H-80))+40;
+    var sr=(i%3===0)?2.1:1.3;
+    ctx.fillStyle="rgba(226,232,240,"+(0.14+(i%5)*0.07).toFixed(2)+")";
+    ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+  }
+
+  // Vonkajší rámik karty
+  drawRoundRect(ctx,28,28,W-56,H-56,34);
+  ctx.strokeStyle="#23304a";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  // Horná hlavička
+  ctx.fillStyle="#38bdf8";
+  ctx.font="800 26px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText("ASTRO TRACK",68,94);
+
+  ctx.fillStyle="#8b9bb4";
+  ctx.font="600 21px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText("PREDVÝJAZDOVÝ BRIEFING",68,126);
+
+  ctx.textAlign="right";
+  ctx.fillStyle="#e2e8f0";
+  ctx.font="700 24px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText(s.nightLabel.toUpperCase(),W-68,94);
+  ctx.fillStyle="#8b9bb4";
+  ctx.font="600 21px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText(s.dateStr,W-68,126);
+  ctx.textAlign="left";
+
+  // Názov lokality
+  ctx.fillStyle="#f8fafc";
+  ctx.font="800 44px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  var locLines=wrapCanvasLines(ctx,"📍 "+s.location,W-136,2);
+  locLines.forEach(function(line,idx){
+    ctx.fillText(line,68,192+idx*52);
+  });
+  var curY=192+(locLines.length-1)*52+34;
+
+  // Hlavný box: Astro Index + Verdikt
+  drawRoundRect(ctx,64,curY,W-128,225,24);
+  ctx.fillStyle="#0f172a";
+  ctx.fill();
+  ctx.strokeStyle=vm.color;
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  var scoreText=s.score!=null?(s.score+"%"):"--%";
+  ctx.fillStyle=vm.color;
+  ctx.font="900 102px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText(scoreText,98,curY+132);
+
+  ctx.fillStyle="#8b9bb4";
+  ctx.font="700 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText("ASTRO INDEX",102,curY+172);
+
+  // Verdikt vpravo
+  var rightX=375;
+  drawRoundRect(ctx,rightX,curY+32,330,42,21);
+  ctx.fillStyle=vm.bg;
+  ctx.fill();
+  ctx.fillStyle=vm.color;
+  ctx.font="800 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText(vm.stamp,rightX+20,curY+60);
+
+  ctx.fillStyle="#f8fafc";
+  ctx.font="800 32px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  var vLines=wrapCanvasLines(ctx,vm.emoji+" "+vm.label,W-rightX-90,2);
+  vLines.forEach(function(ln,idx){
+    ctx.fillText(ln,rightX,curY+116+idx*40);
+  });
+
+  ctx.fillStyle="#94a3b8";
+  ctx.font="600 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText("Najlepšie okno: "+s.window,rightX,curY+196);
+
+  curY+=250;
+
+  // Poznámka (ak je vyplnená)
+  if(note){
+    drawRoundRect(ctx,64,curY,W-128,112,20);
+    ctx.fillStyle="#131c31";
+    ctx.fill();
+    ctx.strokeStyle="#293856";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    ctx.fillStyle="#38bdf8";
+    ctx.font="700 19px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    ctx.fillText("💬 POZNÁMKA K VÝJAZDU",92,curY+38);
+
+    ctx.fillStyle="#f1f5f9";
+    ctx.font="600 25px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    var noteLines=wrapCanvasLines(ctx,"„"+note+"“",W-184,2);
+    noteLines.forEach(function(ln,idx){
+      ctx.fillText(ln,92,curY+74+idx*30);
+    });
+    curY+=136;
+  }
+
+  // 2×2 Mriežka detailov
+  var boxW=(W-128-24)/2,boxH=235;
+  var cardsData=[
+    {title:"🕒 POZOROVACIE OKNO",big:s.window,sub:s.clearStr,sub2:"Astro tma: "+s.astroDark},
+    {title:"☁️ OBLAČNOSŤ (N / S / V)",big:s.clouds,sub:s.cloudNote,sub2:"Dohľadnosť min. "+s.vis},
+    {title:"🌙 MESIAC & TMA",big:s.moonMain,sub:s.moonDark,sub2:s.moonRiseSet},
+    {title:"🌡️ TERÉN & TECHNIKA",big:s.tempDew,sub:s.dewShort,sub2:s.tripodMain+" • "+s.tripodSub}
+  ];
+
+  cardsData.forEach(function(item,idx){
+    var col=idx%2,row=Math.floor(idx/2);
+    var bx=64+col*(boxW+24),by=curY+row*(boxH+24);
+
+    drawRoundRect(ctx,bx,by,boxW,boxH,22);
+    ctx.fillStyle="#0b111e";
+    ctx.fill();
+    ctx.strokeStyle="#1e293b";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    ctx.fillStyle="#8b9bb4";
+    ctx.font="700 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    ctx.fillText(item.title,bx+26,by+44);
+
+    ctx.fillStyle="#f8fafc";
+    ctx.font="800 30px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    var bigLine=wrapCanvasLines(ctx,item.big,boxW-52,1)[0]||item.big;
+    ctx.fillText(bigLine,bx+26,by+104);
+
+    ctx.fillStyle="#cbd5e1";
+    ctx.font="600 23px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    var subLine=wrapCanvasLines(ctx,item.sub,boxW-52,1)[0]||item.sub;
+    ctx.fillText(subLine,bx+26,by+152);
+
+    ctx.fillStyle="#64748b";
+    ctx.font="600 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+    var sub2Line=wrapCanvasLines(ctx,item.sub2,boxW-52,1)[0]||item.sub2;
+    ctx.fillText(sub2Line,bx+26,by+194);
+  });
+
+  // Pätička karty
+  var footY=H-54;
+  ctx.fillStyle="#64748b";
+  ctx.font="600 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+  ctx.fillText("Vygenerované cez Astro Track",68,footY);
+  ctx.textAlign="right";
+  ctx.fillText("Dáta: ECMWF / ICON • NOAA",W-68,footY);
+  ctx.textAlign="left";
+}
+
+function refreshReportModal(){
+  if(!reportSummary)return;
+  $("reportModalSub").textContent=reportSummary.location+" • "+reportSummary.nightLabel+" ("+reportSummary.dateStr+")";
+  document.querySelectorAll("#reportVerdictGroup .v-pill").forEach(function(b){
+    b.classList.toggle("active",b.dataset.v===selectedVerdict);
+  });
+  $("reportTextPreview").value=buildReportText();
+  renderReportCanvas();
+}
+
+function openReportModal(){
+  if(!reportSummary)return;
+  if(reportSummary.score==null||reportSummary.score<35)selectedVerdict="no";
+  else if(reportSummary.score<55)selectedVerdict="warn";
+  else selectedVerdict="go";
+  setReportFeedback("");
+  refreshReportModal();
+  $("reportModal").classList.add("open");
+}
+
+function closeReportModal(){
+  $("reportModal").classList.remove("open");
+}
+
+$("reportBtn").onclick=openReportModal;
+$("closeReportBtn").onclick=closeReportModal;
+$("reportModal").addEventListener("click",function(ev){
+  if(ev.target===$("reportModal"))closeReportModal();
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&$("reportModal").classList.contains("open"))closeReportModal();
+});
+
+document.querySelectorAll("#reportVerdictGroup .v-pill").forEach(function(btn){
+  btn.onclick=function(){
+    selectedVerdict=btn.dataset.v;
+    setReportFeedback("");
+    refreshReportModal();
+  };
+});
+
+$("reportNoteInput").oninput=function(){
+  setReportFeedback("");
+  refreshReportModal();
+};
+
+document.querySelectorAll("#reportQuickNotes .cam-chip").forEach(function(chip){
+  chip.onclick=function(){
+    var inp=$("reportNoteInput");
+    var add=chip.dataset.note;
+    var cur=inp.value.trim();
+    if(!cur)inp.value=add;
+    else if(cur.indexOf(add)<0)inp.value=(cur+" • "+add).slice(0,110);
+    setReportFeedback("");
+    refreshReportModal();
+  };
+});
+
+$("reportTabImg").onclick=function(){
+  $("reportTabImg").classList.add("active");
+  $("reportTabTxt").classList.remove("active");
+  $("reportPanelImg").style.display="flex";
+  $("reportPanelTxt").style.display="none";
+  setReportFeedback("");
+};
+$("reportTabTxt").onclick=function(){
+  $("reportTabTxt").classList.add("active");
+  $("reportTabImg").classList.remove("active");
+  $("reportPanelTxt").style.display="flex";
+  $("reportPanelImg").style.display="none";
+  setReportFeedback("");
+};
+
+function triggerCanvasDownload(){
+  var canvas=$("reportCanvas");
+  var slug=(reportSummary?reportSummary.location:"astro").split(",")[0].trim().toLowerCase().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"astro";
+  var link=document.createElement("a");
+  link.download="astro-hlasenie-"+slug+".png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+}
+
+$("downloadImgBtn").onclick=function(){
+  triggerCanvasDownload();
+  setReportFeedback("✓ Obrázok stiahnutý do zariadenia");
+};
+
+$("shareImgBtn").onclick=function(){
+  var canvas=$("reportCanvas");
+  canvas.toBlob(async function(blob){
+    if(!blob){triggerCanvasDownload();return}
+    var file=new File([blob],"astro-hlasenie.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({
+          files:[file],
+          title:"Astro Track — hlásenie",
+          text:reportSummary?(reportSummary.location+" ("+reportSummary.nightLabel+")"):""
+        });
+        setReportFeedback("✓ Hlásenie odoslané");
+      }catch(err){
+        if(err&&err.name!=="AbortError"){
+          triggerCanvasDownload();
+          setReportFeedback("✓ Obrázok stiahnutý (pripravený na odoslanie)");
+        }
+      }
+    }else{
+      triggerCanvasDownload();
+      setReportFeedback("✓ Prehliadač nepodporuje priame zdieľanie súboru — PNG stiahnuté");
+    }
+  },"image/png");
+};
+
+async function copyReportText(){
+  var txt=$("reportTextPreview").value;
+  try{
+    await navigator.clipboard.writeText(txt);
+    setReportFeedback("✓ Text skopírovaný do schránky — stačí vložiť do chatu");
+  }catch(e){
+    $("reportTextPreview").select();
+    document.execCommand("copy");
+    setReportFeedback("✓ Text skopírovaný do schránky");
+  }
+}
+
+$("copyTxtBtn").onclick=copyReportText;
+$("shareTxtBtn").onclick=async function(){
+  var txt=$("reportTextPreview").value;
+  if(navigator.share){
+    try{
+      await navigator.share({title:"Astro Track hlásenie",text:txt});
+      setReportFeedback("✓ Hlásenie odoslané");
+      return;
+    }catch(err){
+      if(err&&err.name==="AbortError")return;
+    }
+  }
+  await copyReportText();
+};
 
 /* ---------- Meteorické roje ---------- */
 function renderMeteors(){
