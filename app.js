@@ -119,17 +119,128 @@ var METEORS=[
   },{passive:true});
 })();
 
-/* ---------- Spotlight & Accordion na kartách ---------- */
+/* ---------- Vlastné rozloženie kariet (Drag & Drop + šípky + localStorage) ---------- */
+var DEFAULT_TOP_ORDER=["scoreCard","weatherCard","nightCard","moonCard","auroraCard","issCard"];
+var DEFAULT_BOTTOM_ORDER=["calcCard","camTipsCard","meteorsCard","guideCard"];
+var dragSrcCard=null;
+
+function applyCardOrder(gridId,order){
+  var grid=$(gridId);
+  if(!grid||!Array.isArray(order))return;
+  order.forEach(function(id){
+    var el=$(id);
+    if(el&&el.parentElement===grid)grid.appendChild(el);
+  });
+}
+
+function loadSavedLayout(){
+  try{
+    var saved=JSON.parse(localStorage.getItem("astro_track_layout")||"null");
+    if(!saved)return;
+    if(saved.top)applyCardOrder("topCardsGrid",saved.top);
+    if(saved.bottom)applyCardOrder("bottomCardsGrid",saved.bottom);
+  }catch(e){}
+}
+
+function saveLayout(){
+  try{
+    var top=Array.from($("topCardsGrid").children).map(function(c){return c.id}).filter(Boolean);
+    var bottom=Array.from($("bottomCardsGrid").children).map(function(c){return c.id}).filter(Boolean);
+    localStorage.setItem("astro_track_layout",JSON.stringify({top:top,bottom:bottom}));
+  }catch(e){}
+}
+
+function setLayoutEditMode(enabled){
+  document.body.classList.toggle("edit-layout",enabled);
+  var btn=$("layoutModeBtn"),rst=$("resetLayoutBtn");
+  btn.textContent=enabled?"✓ Hotovo":"🧩 Rozloženie";
+  btn.classList.toggle("btn-accent",enabled);
+  rst.style.display=enabled?"inline-flex":"none";
+  document.querySelectorAll(".card[data-card-id]").forEach(function(card){
+    card.setAttribute("draggable",enabled?"true":"false");
+  });
+}
+
+$("layoutModeBtn").onclick=function(){
+  setLayoutEditMode(!document.body.classList.contains("edit-layout"));
+};
+
+$("resetLayoutBtn").onclick=function(){
+  try{localStorage.removeItem("astro_track_layout")}catch(e){}
+  applyCardOrder("topCardsGrid",DEFAULT_TOP_ORDER);
+  applyCardOrder("bottomCardsGrid",DEFAULT_BOTTOM_ORDER);
+};
+
+/* ---------- Spotlight, Accordion & Drag/Drop na kartách ---------- */
 document.querySelectorAll(".card").forEach(function(card){
   card.addEventListener("mousemove",function(ev){
     var r=card.getBoundingClientRect();
     card.style.setProperty("--mx",(ev.clientX-r.left)+"px");
     card.style.setProperty("--my",(ev.clientY-r.top)+"px");
   });
+
+  // Tlačidlá šípok pre presun karty (ideálne na mobil)
+  card.querySelectorAll(".move-btn").forEach(function(mBtn){
+    mBtn.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      var dir=parseInt(mBtn.dataset.dir,10);
+      var parent=card.parentElement;
+      if(!parent)return;
+      if(dir<0&&card.previousElementSibling){
+        parent.insertBefore(card,card.previousElementSibling);
+        saveLayout();
+      }else if(dir>0&&card.nextElementSibling){
+        parent.insertBefore(card.nextElementSibling,card);
+        saveLayout();
+      }
+    });
+  });
+
+  // Desktop Drag & Drop
+  if(card.dataset.cardId){
+    card.addEventListener("dragstart",function(ev){
+      if(!document.body.classList.contains("edit-layout")){ev.preventDefault();return}
+      dragSrcCard=card;
+      card.classList.add("dragging");
+      if(ev.dataTransfer){
+        ev.dataTransfer.effectAllowed="move";
+        try{ev.dataTransfer.setData("text/plain",card.id)}catch(e){}
+      }
+    });
+    card.addEventListener("dragover",function(ev){
+      if(!dragSrcCard||dragSrcCard===card||dragSrcCard.parentElement!==card.parentElement)return;
+      ev.preventDefault();
+      if(ev.dataTransfer)ev.dataTransfer.dropEffect="move";
+      card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave",function(){
+      card.classList.remove("drag-over");
+    });
+    card.addEventListener("drop",function(ev){
+      if(!dragSrcCard||dragSrcCard===card||dragSrcCard.parentElement!==card.parentElement)return;
+      ev.preventDefault();
+      card.classList.remove("drag-over");
+      var parent=card.parentElement;
+      var siblings=Array.from(parent.children);
+      var srcIdx=siblings.indexOf(dragSrcCard);
+      var dstIdx=siblings.indexOf(card);
+      if(srcIdx<dstIdx)parent.insertBefore(dragSrcCard,card.nextSibling);
+      else parent.insertBefore(dragSrcCard,card);
+      saveLayout();
+    });
+    card.addEventListener("dragend",function(){
+      card.classList.remove("dragging");
+      document.querySelectorAll(".card.drag-over").forEach(function(el){el.classList.remove("drag-over")});
+      dragSrcCard=null;
+    });
+  }
+
+  // Rozbaľovanie detailov
   if(card.classList.contains("interactive")){
     var toggleBtn=card.querySelector(".card-toggle");
     var baseLabel=toggleBtn?toggleBtn.textContent.replace(/^[▾▴]\s*/,""):"Detail";
     function toggleCard(){
+      if(document.body.classList.contains("edit-layout"))return;
       var exp=card.classList.toggle("expanded");
       if(toggleBtn){
         toggleBtn.setAttribute("aria-expanded",String(exp));
@@ -137,7 +248,8 @@ document.querySelectorAll(".card").forEach(function(card){
       }
     }
     card.addEventListener("click",function(ev){
-      if(ev.target.closest("a,input,select,.card-toggle"))return;
+      if(document.body.classList.contains("edit-layout"))return;
+      if(ev.target.closest("a,input,select,.card-toggle,.card-move-bar"))return;
       toggleCard();
     });
     if(toggleBtn){
@@ -1041,7 +1153,6 @@ function renderReportCanvas(){
   canvas.width=W;canvas.height=H;
   var ctx=canvas.getContext("2d");
 
-  // Pozadie nočnej oblohy
   var bgGrad=ctx.createLinearGradient(0,0,W,H);
   bgGrad.addColorStop(0,"#060911");
   bgGrad.addColorStop(0.5,"#0c1424");
@@ -1049,14 +1160,12 @@ function renderReportCanvas(){
   ctx.fillStyle=bgGrad;
   ctx.fillRect(0,0,W,H);
 
-  // Jemná žiara podľa verdiktu
   var glow=ctx.createRadialGradient(230,330,20,230,330,420);
   glow.addColorStop(0,vm.bg);
   glow.addColorStop(1,"rgba(7,10,16,0)");
   ctx.fillStyle=glow;
   ctx.fillRect(0,0,W,H);
 
-  // Hviezdy na pozadí (deterministické, aby pri písaní neblikali)
   for(var i=0;i<48;i++){
     var sx=((i*197+43)%1020)+30;
     var sy=((i*311+89)%(H-80))+40;
@@ -1065,13 +1174,11 @@ function renderReportCanvas(){
     ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
   }
 
-  // Vonkajší rámik karty
   drawRoundRect(ctx,28,28,W-56,H-56,34);
   ctx.strokeStyle="#23304a";
   ctx.lineWidth=3;
   ctx.stroke();
 
-  // Horná hlavička
   ctx.fillStyle="#38bdf8";
   ctx.font="800 26px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
   ctx.fillText("ASTRO TRACK",68,94);
@@ -1089,7 +1196,6 @@ function renderReportCanvas(){
   ctx.fillText(s.dateStr,W-68,126);
   ctx.textAlign="left";
 
-  // Názov lokality
   ctx.fillStyle="#f8fafc";
   ctx.font="800 44px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
   var locLines=wrapCanvasLines(ctx,"📍 "+s.location,W-136,2);
@@ -1098,7 +1204,6 @@ function renderReportCanvas(){
   });
   var curY=192+(locLines.length-1)*52+34;
 
-  // Hlavný box: Astro Index + Verdikt
   drawRoundRect(ctx,64,curY,W-128,225,24);
   ctx.fillStyle="#0f172a";
   ctx.fill();
@@ -1115,7 +1220,6 @@ function renderReportCanvas(){
   ctx.font="700 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
   ctx.fillText("ASTRO INDEX",102,curY+172);
 
-  // Verdikt vpravo
   var rightX=375;
   drawRoundRect(ctx,rightX,curY+32,330,42,21);
   ctx.fillStyle=vm.bg;
@@ -1137,7 +1241,6 @@ function renderReportCanvas(){
 
   curY+=250;
 
-  // Poznámka (ak je vyplnená)
   if(note){
     drawRoundRect(ctx,64,curY,W-128,112,20);
     ctx.fillStyle="#131c31";
@@ -1159,7 +1262,6 @@ function renderReportCanvas(){
     curY+=136;
   }
 
-  // 2×2 Mriežka detailov
   var boxW=(W-128-24)/2,boxH=235;
   var cardsData=[
     {title:"🕒 POZOROVACIE OKNO",big:s.window,sub:s.clearStr,sub2:"Astro tma: "+s.astroDark},
@@ -1199,7 +1301,6 @@ function renderReportCanvas(){
     ctx.fillText(sub2Line,bx+26,by+194);
   });
 
-  // Pätička karty
   var footY=H-54;
   ctx.fillStyle="#64748b";
   ctx.font="600 20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
@@ -1366,6 +1467,7 @@ function renderMeteors(){
 }
 
 /* ---------- Štart ---------- */
+loadSavedLayout();
 initDarkSkySelect();
 loadCamPrefs();
 updateCamCalc();
