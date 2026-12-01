@@ -25,6 +25,7 @@
     </div>
     <button class="btn btn-accent" id="geoBtn">📍 Moja poloha</button>
     <button class="btn" id="pinLocBtn" title="Uloží túto lokalitu medzi tvoje miesta">📌 Pripnúť</button>
+    <button class="btn" id="reportBtn" title="Vygeneruje rýchle hlásenie alebo obrázkovú kartu pre kamoša" disabled>📤 Hlásenie</button>
     <select id="darkSkySelect" class="search-select" aria-label="Tmavé oblasti SK a CZ">
       <option value="">🌌 Tmavé oblasti SK/CZ ▾</option>
     </select>
@@ -321,6 +322,64 @@
 </section>
 </main>
 <footer>Astro Track &bull; Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS</footer>
+
+<!-- MODAL: PREDVÝJAZDOVÉ HLÁSENIE PRE KAMOŠA -->
+<div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="reportModalTitle">📤 Astro hlásenie pre posádku</div>
+        <div class="modal-sub" id="reportModalSub">Pošli kamošovi rýchly verdikt, či sa dnes oplatí vyraziť</div>
+      </div>
+      <button type="button" class="modal-close" id="closeReportBtn" aria-label="Zavrieť">&times;</button>
+    </div>
+
+    <div class="modal-section">
+      <span class="modal-lbl">1. Tvoj verdikt</span>
+      <div class="verdict-pills" id="reportVerdictGroup">
+        <button type="button" class="v-pill" data-v="go">✅ Ber techniku, oplatí sa</button>
+        <button type="button" class="v-pill" data-v="warn">⚠️ Riskneme to</button>
+        <button type="button" class="v-pill" data-v="no">❌ Dnes sedíme doma</button>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <span class="modal-lbl">2. Poznámka (nepovinné)</span>
+      <input type="text" id="reportNoteInput" maxlength="110" placeholder="Napr. Vyrážame o 20:30, ber aj 50-tku a čelovku..." />
+      <div class="cam-chips" id="reportQuickNotes" style="margin-top:6px">
+        <button type="button" class="cam-chip" data-note="Zraz o 20:30">🕒 Zraz o 20:30</button>
+        <button type="button" class="cam-chip" data-note="Termoska povinná">☕ Termoska povinná</button>
+        <button type="button" class="cam-chip" data-note="Ber dlhé ohnisko">🔭 Ber dlhé ohnisko</button>
+        <button type="button" class="cam-chip" data-note="Beriem ťa autom">🚗 Beriem ťa autom</button>
+      </div>
+    </div>
+
+    <div class="report-tabs">
+      <button type="button" class="r-tab active" id="reportTabImg">🖼️ Obrázková karta (PNG)</button>
+      <button type="button" class="r-tab" id="reportTabTxt">📝 Textový report</button>
+    </div>
+
+    <div id="reportPanelImg" class="report-panel">
+      <div class="canvas-preview-wrap">
+        <canvas id="reportCanvas" width="1080" height="1320"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-accent" id="shareImgBtn">📤 Zdieľať obrázok</button>
+        <button type="button" class="btn" id="downloadImgBtn">💾 Stiahnuť PNG</button>
+      </div>
+    </div>
+
+    <div id="reportPanelTxt" class="report-panel" style="display:none">
+      <textarea id="reportTextPreview" class="report-textarea" rows="8" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-accent" id="shareTxtBtn">📤 Zdieľať text</button>
+        <button type="button" class="btn" id="copyTxtBtn">📋 Kopírovať text</button>
+      </div>
+    </div>
+
+    <div class="report-feedback" id="reportFeedback"></div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>
