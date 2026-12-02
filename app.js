@@ -171,7 +171,13 @@ var I18N={
     cAstroDark:"Astro tma: ",cVisMin:"Dohľadnosť min. ",cRise:"Východ ",cSet:"Západ ",
     cFootL:"Vygenerované cez AstroTrack.eu",cFootR:"Dáta: ECMWF / ICON • NOAA",
     fbDown:"✓ Obrázok stiahnutý do zariadenia",fbSent:"✓ Hlásenie odoslané",fbCopied:"✓ Text skopírovaný do schránky — stačí vložiť do chatu",
-    dirs:["S","SV","V","JV","J","JZ","Z","SZ"]
+    dirs:["S","SV","V","JV","J","JZ","Z","SZ"],
+    aboutBtn:"O projekte",
+    footerData:"Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS",
+    aboutTitle:"🔭 O projekte AstroTrack.eu",
+    aboutSub:"Nezávislý nástroj pre astrofotografov a pozorovateľov nočnej oblohy",
+    aboutOk:"✓ Zavrieť",
+    aboutHtml:'<p><strong>Prečo vznikol AstroTrack.eu?</strong><br>Pred nočným výjazdom s technikou človek zvyčajne otvára päť rôznych webov a aplikácií — zvlášť radar na nízku a vysokú oblačnosť, zvlášť rosný bod, fázu Mesiaca, astronomický súmrak a slnečnú aktivitu. AstroTrack spája všetko podstatné do jedného prehľadného prístrojového panela.</p><p><strong>100 % zadarmo, bez reklám a bez sledovania</strong><br>Projekt beží ako čistá webová aplikácia bez registrácie, otravných bannerov a cookies. Tvoje uložené lokality aj nastavenia rozloženia ostávajú výhradne v tvojom prehliadači.</p><p><strong>Zdroje meteorologických a astro dát:</strong><br>&bull; <strong>Počasie &amp; vrstvy oblačnosti:</strong> Open-Meteo (modely ECMWF a ICON)<br>&bull; <strong>Geomagnetická aktivita (Kp):</strong> NOAA Space Weather Prediction Center<br>&bull; <strong>Telemetria ISS:</strong> WhereTheISS.at &bull; <strong>Astronomické výpočty:</strong> lokálne v prehliadači</p>'
   },
   cz:{
     locale:"cs-CZ",
@@ -266,7 +272,7 @@ var I18N={
     vGo:"✅ Ber techniku, vyplatí se",vWarn:"⚠️ Riskneme to",vNo:"❌ Dnes sedíme doma",
     qn:["🕒 Sraz ve 20:30","☕ Termoska povinná","🔭 Vezmi dlouhé ohnisko","🚗 Beru tě autem"],
     tabImg:"🖼️ Obrázková karta (PNG)",tabTxt:"📝 Textový report",
-    btnShareImg:"📤 Sdílet obrázek",btnDownImg:"💾 Stáhnout PNG",btnShareTxt:"📤 Sdílet text",btnCopyTxt:"📋 Kopírovat text",
+    btnShareImg:"📤 Sdílet obrázok",btnDownImg:"💾 Stáhnout PNG",btnShareTxt:"📤 Sdílet text",btnCopyTxt:"📋 Kopírovat text",
     cBrief:"PŘEDVÝJEZDOVÝ BRIEFING",cStampGo:"VYPLATÍ SE VYRAZIT",cStampWarn:"NA VLASTNÍ RIZIKO",cStampNo:"DNES ZŮSTAŇ DOMA",
     cLabelGo:"Ber techniku, vyplatí se",cLabelWarn:"Riskneme to na vlastní odpovědnost",cLabelNo:"Dnes nic, sedíme doma",
     cBestWin:"Nejlepší okno: ",cNoteTitle:"💬 POZNÁMKA K VÝJEZDU",
@@ -274,7 +280,13 @@ var I18N={
     cAstroDark:"Astro tma: ",cVisMin:"Dohlednost min. ",cRise:"Východ ",cSet:"Západ ",
     cFootL:"Vygenerováno přes AstroTrack.eu",cFootR:"Data: ECMWF / ICON • NOAA",
     fbDown:"✓ Obrázek stažen do zařízení",fbSent:"✓ Hlášení odesláno",fbCopied:"✓ Text zkopírován do schránky — stačí vložit do chatu",
-    dirs:["S","SV","V","JV","J","JZ","Z","SZ"]
+    dirs:["S","SV","V","JV","J","JZ","Z","SZ"],
+    aboutBtn:"O projektu",
+    footerData:"Data: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS",
+    aboutTitle:"🔭 O projektu AstroTrack.eu",
+    aboutSub:"Nezávislý nástroj pro astrofotografy a pozorovatele noční oblohy",
+    aboutOk:"✓ Zavřít",
+    aboutHtml:'<p><strong>Proč vznikl AstroTrack.eu?</strong><br>Před nočním výjezdem s technikou člověk obvykle otevírá pět různých webů a aplikací — zvlášť radar na nízkou a vysokou oblačnost, zvlášť rosný bod, fázi Měsíce, astronomický soumrak a sluneční aktivitu. AstroTrack spojuje vše podstatné do jednoho přehledného panelu.</p><p><strong>100 % zdarma, bez reklam a bez sledování</strong><br>Projekt běží jako čistá webová aplikace bez registrace, otravných bannerů a cookies. Tvé uložené lokality i nastavení rozložení zůstávají výhradně ve tvém prohlížeči.</p><p><strong>Zdroje meteorologických a astro dat:</strong><br>&bull; <strong>Počasí &amp; vrstvy oblačnosti:</strong> Open-Meteo (modely ECMWF a ICON)<br>&bull; <strong>Geomagnetická aktivita (Kp):</strong> NOAA Space Weather Prediction Center<br>&bull; <strong>Telemetrie ISS:</strong> WhereTheISS.at &bull; <strong>Astronomické výpočty:</strong> lokálně v prohlížeči</p>'
   },
   en:{
     locale:"en-GB",
@@ -377,7 +389,13 @@ var I18N={
     cAstroDark:"Astro dark: ",cVisMin:"Min visibility ",cRise:"Rise ",cSet:"Set ",
     cFootL:"Generated via AstroTrack.eu",cFootR:"Data: ECMWF / ICON • NOAA",
     fbDown:"✓ Image saved to your device",fbSent:"✓ Briefing shared",fbCopied:"✓ Text copied to clipboard — ready to paste",
-    dirs:["N","NE","E","SE","S","SW","W","NW"]
+    dirs:["N","NE","E","SE","S","SW","W","NW"],
+    aboutBtn:"About",
+    footerData:"Data: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS",
+    aboutTitle:"🔭 About AstroTrack.eu",
+    aboutSub:"Independent night-sky dashboard for astrophotographers & stargazers",
+    aboutOk:"✓ Close",
+    aboutHtml:'<p><strong>Why AstroTrack.eu?</strong><br>Planning an imaging session usually means juggling five different websites and apps — one for low/high cloud layers, another for dew point, astronomical twilight, Moon altitude, and aurora activity. AstroTrack brings every critical metric into one clean, night-vision-friendly dashboard.</p><p><strong>100% Free, Ad-Free &amp; Privacy-First</strong><br>Built as a fast, lightweight web app with zero ads, zero paywalls, and zero tracking cookies. Your pinned locations and custom card layout stay locally in your browser.</p><p><strong>Data Sources:</strong><br>&bull; <strong>Weather &amp; Cloud Layers:</strong> Open-Meteo (ECMWF &amp; ICON models)<br>&bull; <strong>Geomagnetic Activity (Kp):</strong> NOAA Space Weather Prediction Center<br>&bull; <strong>ISS Telemetry:</strong> WhereTheISS.at &bull; <strong>Ephemeris &amp; NPF Math:</strong> computed locally in your browser</p>'
   },
   de:{
     locale:"de-DE",
@@ -480,7 +498,13 @@ var I18N={
     cAstroDark:"Astro-Nacht: ",cVisMin:"Sichtweite min. ",cRise:"Aufgang ",cSet:"Untergang ",
     cFootL:"Erstellt mit AstroTrack.eu",cFootR:"Daten: ECMWF / ICON • NOAA",
     fbDown:"✓ Bild auf dem Gerät gespeichert",fbSent:"✓ Briefing geteilt",fbCopied:"✓ Text in die Zwischenablage kopiert",
-    dirs:["N","NO","O","SO","S","SW","W","NW"]
+    dirs:["N","NO","O","SO","S","SW","W","NW"],
+    aboutBtn:"Über das Projekt",
+    footerData:"Daten: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS",
+    aboutTitle:"🔭 Über AstroTrack.eu",
+    aboutSub:"Unabhängiges Nachthimmel-Dashboard für Astrofotografen & Sternengucker",
+    aboutOk:"✓ Schließen",
+    aboutHtml:'<p><strong>Warum AstroTrack.eu?</strong><br>Vor einer Beobachtungsnacht öffnet man oft fünf verschiedene Webseiten und Apps — für tiefe/hohe Wolken, Taupunkt, astronomische Dämmerung, Mondhöhe und Polarlicht-Aktivität. AstroTrack bündelt alle wichtigen Werte in einem übersichtlichen Dashboard.</p><p><strong>100 % kostenlos, werbefrei &amp; datenschutzfreundlich</strong><br>Entwickelt als schnelle Web-App ohne Werbung, Paywalls oder Tracking-Cookies. Deine gespeicherten Orte und dein Karten-Layout bleiben lokal in deinem Browser.</p><p><strong>Datenquellen:</strong><br>&bull; <strong>Wetter &amp; Wolkenschichten:</strong> Open-Meteo (ECMWF &amp; ICON Modelle)<br>&bull; <strong>Geomagnetik (Kp):</strong> NOAA Space Weather Prediction Center<br>&bull; <strong>ISS-Telemetrie:</strong> WhereTheISS.at &bull; <strong>Astronomie &amp; NPF-Rechner:</strong> lokal im Browser berechnet</p>'
   }
 };
 
@@ -626,6 +650,13 @@ function applyLanguage(){
   $("downloadImgBtn").textContent=t("btnDownImg");
   $("shareTxtBtn").textContent=t("btnShareTxt");
   $("copyTxtBtn").textContent=t("btnCopyTxt");
+
+  if($("aboutBtn"))$("aboutBtn").textContent=t("aboutBtn");
+  if($("footerDataTxt"))$("footerDataTxt").textContent=t("footerData");
+  if($("aboutModalTitle"))$("aboutModalTitle").textContent=t("aboutTitle");
+  if($("aboutModalSub"))$("aboutModalSub").textContent=t("aboutSub");
+  if($("closeAboutOkBtn"))$("closeAboutOkBtn").textContent=t("aboutOk");
+  if($("aboutModalBody"))$("aboutModalBody").innerHTML=t("aboutHtml");
 
   var toggleMap=[
     ["scoreCard","togScore","togDetail"],
@@ -1965,6 +1996,19 @@ $("shareTxtBtn").onclick=async function(){
   }
   await copyReportText();
 };
+
+/* ---------- Modal: O projekte (About) ---------- */
+function openAboutModal(){
+  if($("aboutModal"))$("aboutModal").classList.add("open");
+}
+function closeAboutModal(){
+  if($("aboutModal"))$("aboutModal").classList.remove("open");
+}
+if($("aboutBtn"))$("aboutBtn").onclick=openAboutModal;
+if($("closeAboutBtn"))$("closeAboutBtn").onclick=closeAboutModal;
+if($("closeAboutOkBtn"))$("closeAboutOkBtn").onclick=closeAboutModal;
+if($("aboutModal"))$("aboutModal").addEventListener("click",function(ev){if(ev.target===$("aboutModal"))closeAboutModal()});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("aboutModal")&&$("aboutModal").classList.contains("open"))closeAboutModal()});
 
 /* ---------- Meteorické roje ---------- */
 function renderMeteors(){
