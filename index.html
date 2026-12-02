@@ -15,8 +15,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
 <link rel="stylesheet" href="style.css" />
-</head><script data-goatcounter="https://lukyno40.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://lukyno40.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
 <body>
 <header id="mainHeader"><div class="container topbar">
   <div class="brand-center">
@@ -399,7 +399,13 @@
   </div>
 </section>
 </main>
-<footer id="footerText">AstroTrack.eu v1.0 &bull; Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS</footer>
+<footer id="footerText">
+  <span>AstroTrack.eu v1.0</span>
+  <span>&bull;</span>
+  <button type="button" id="aboutBtn" style="background:none;border:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;">O projekte</button>
+  <span>&bull;</span>
+  <span id="footerDataTxt">Dáta: Open-Meteo (ECMWF/ICON), NOAA SWPC, WhereTheISS</span>
+</footer>
 
 <!-- MODAL: PREDVÝJAZDOVÉ HLÁSENIE -->
 <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
@@ -456,6 +462,26 @@
     </div>
 
     <div class="report-feedback" id="reportFeedback"></div>
+  </div>
+</div>
+
+<!-- MODAL: O PROJEKTE (ABOUT) -->
+<div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+  <div class="modal-card" style="max-width:560px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="aboutModalTitle">🔭 O projekte AstroTrack.eu</div>
+        <div class="modal-sub" id="aboutModalSub">Nezávislý nástroj pre astrofotografov a pozorovateľov nočnej oblohy</div>
+      </div>
+      <button type="button" class="modal-close" id="closeAboutBtn" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="modal-section" id="aboutModalBody" style="font-size:.88rem;line-height:1.65;color:var(--text);display:flex;flex-direction:column;gap:12px">
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px">
+      <button type="button" class="btn btn-accent" id="closeAboutOkBtn">✓ Zavrieť</button>
+    </div>
   </div>
 </div>
 
