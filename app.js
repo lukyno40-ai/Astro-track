@@ -1391,7 +1391,7 @@ function renderNight(){
   if(best){
     var c=best.avg>=65?"score-good":best.avg>=35?"score-mid":"score-bad";
     if(best.avg>=65)scoreCard.classList.add("card-good");
-   vg>=35)scoreCard.classList.add("card-mid");
+    else if(best.avg>=35)scoreCard.classList.add("card-mid");
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     $("astroVerdict").textContent=verdict(best.avg);
