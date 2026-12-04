@@ -103,7 +103,8 @@ var I18N={
     thCols:["Čas","Astro Index","Celková oblačnosť","Nízka / Stredná / Vysoká","Teplota (pocitovo)","Rosný bod (riziko)","Vietor (nárazy)","Viditeľnosť"],
     daylight:"svetlo",loadingWeather:"Načítavam meteorologické dáta...",weatherErr:"Nepodarilo sa načítať počasie. Skús to neskôr.",noNightData:"Pre túto noc nie sú dáta.",
     todayNight:"Dnes v noci",tomorrowNight:"Zajtra v noci",bestWinTab:"Najlepšie okno: ",noAstroNight:"Bez astro noci",
-    vExc:"Výborné podmienky",vGood:"Dobré podmienky",vFair:"Zhoršené podmienky",vPoor:"Slabé podmienky",
+    vExc:"Špičkové okno na foto",vGood:"Dobré okno na foto",vFair:"Zhoršené okno na foto",vPoor:"Slabé okno na foto",
+    astroWinSub:"Astro skóre okna ({w})",
     clearSky:"Jasná obloha",tagCloud:"oblačnosť",tagMoon:"Mesiac",tagWind:"vietor",
     cClean:"čistá obloha",cCirrus:"len vysoké cirry",cLow:"nízka oblačnosť",cVar:"premenlivá",
     clearOf:"čistých",
@@ -212,7 +213,8 @@ var I18N={
     thCols:["Čas","Astro Index","Celková oblačnost","Nízká / Střední / Vysoká","Teplota (pocitově)","Rosný bod (riziko)","Vítr (nárazy)","Viditelnost"],
     daylight:"světlo",loadingWeather:"Načítám meteorologická data...",weatherErr:"Nepodařilo se načíst počasí. Zkus to později.",noNightData:"Pro tuto noc nejsou data.",
     todayNight:"Dnes v noci",tomorrowNight:"Zítra v noci",bestWinTab:"Nejlepší okno: ",noAstroNight:"Bez astro noci",
-    vExc:"Výborné podmínky",vGood:"Dobré podmínky",vFair:"Zhoršené podmínky",vPoor:"Slabé podmínky",
+    vExc:"Špičkové okno na focení",vGood:"Dobré okno na focení",vFair:"Zhoršené okno na focení",vPoor:"Slabé okno na focení",
+    astroWinSub:"Astro skóre okna ({w})",
     clearSky:"Jasná obloha",tagCloud:"oblačnost",tagMoon:"Měsíc",tagWind:"vítr",
     cClean:"čistá obloha",cCirrus:"jen vysoké cirry",cLow:"nízká oblačnost",cVar:"proměnlivá",
     clearOf:"čistých",
@@ -255,7 +257,7 @@ var I18N={
     isoDewWarn:" Pozor na rosu (Δ {d} °C)!",
     lblCamTipsCard:"🎛️ Rychlé nastavení foťáku do tmy",
     camTipsHtml:'&bull; <strong>Formát &amp; expozice:</strong> vždy foť do <strong>RAW</strong> v režimu <strong>M</strong>, clonu otevři naplno (příp. o 1/3 EV přicloň pro ostřejší rohy).<br>&bull; <strong>Ostření:</strong> přepni na <strong>MF</strong>, zapni Live View, přibliž si nejjasnější hvězdu na <strong>10×</strong> a zaostři tak, aby byla co nejmenší.<br>&bull; <strong>Stativ &amp; otřesy:</strong> vypni stabilizaci v těle i v objektivu (<strong>IBIS / OIS OFF</strong>) a použij <strong>2s samospoušť</strong> nebo intervalometr.<br>&bull; <strong>Šum &amp; barvy:</strong> vypni <em>Long Exposure Noise Reduction</em> (jinak čekáš dvojnásobek času po každé fotce), vyvážení bílé nastav pevně na <strong>3800 – 4200 K</strong>.',
-    lblMeteorsCard:"☄️ Hlavní meteorické roje v roce",nextBadge:" (nejbližší)",
+    lblMeteorsCard:"☄️ Hlavní meteorické roje v roku",nextBadge:" (nejbližší)",
     meteors:[
       {name:"Kvadrantidy",peak:"3. – 4. leden",zhr:"110/hod",month:1,day:4},
       {name:"Lyridy",peak:"22. – 23. duben",zhr:"18/hod",month:4,day:22},
@@ -321,7 +323,8 @@ var I18N={
     thCols:["Time","Astro Index","Total Cloud","Low / Mid / High","Temp (Feels)","Dew Margin","Wind (Gusts)","Visibility"],
     daylight:"daylight",loadingWeather:"Loading weather data...",weatherErr:"Failed to load weather data. Try again later.",noNightData:"No data available for this night.",
     todayNight:"Tonight",tomorrowNight:"Tomorrow Night",bestWinTab:"Best window: ",noAstroNight:"No astro night",
-    vExc:"Excellent Conditions",vGood:"Good Conditions",vFair:"Fair Conditions",vPoor:"Poor Conditions",
+    vExc:"Prime Photo Window",vGood:"Good Photo Window",vFair:"Fair Photo Window",vPoor:"Poor Photo Window",
+    astroWinSub:"Window Astro Score ({w})",
     clearSky:"Clear sky",tagCloud:"clouds",tagMoon:"Moon",tagWind:"wind",
     cClean:"clear sky",cCirrus:"high cirrus only",cLow:"low clouds",cVar:"variable",
     clearOf:"clear",
@@ -430,7 +433,8 @@ var I18N={
     thCols:["Zeit","Astro-Index","Gesamtwolken","Tief / Mittel / Hoch","Temp. (gefühlt)","Taupunkt-Abstand","Wind (Böen)","Sichtweite"],
     daylight:"Taglicht",loadingWeather:"Wetterdaten werden geladen...",weatherErr:"Wetterdaten konnten nicht geladen werden.",noNightData:"Keine Daten für diese Nacht.",
     todayNight:"Heute Nacht",tomorrowNight:"Morgen Nacht",bestWinTab:"Bestes Fenster: ",noAstroNight:"Keine Astro-Nacht",
-    vExc:"Hervorragende Bedingungen",vGood:"Gute Bedingungen",vFair:"Mäßige Bedingungen",vPoor:"Schlechte Bedingungen",
+    vExc:"Top-Zeitfenster zum Fotografieren",vGood:"Gutes Zeitfenster zum Fotografieren",vFair:"Mäßiges Zeitfenster",vPoor:"Schwaches Zeitfenster",
+    astroWinSub:"Astro-Score Zeitfenster ({w})",
     clearSky:"Klarer Himmel",tagCloud:"Wolken",tagMoon:"Mond",tagWind:"Wind",
     cClean:"klarer Himmel",cCirrus:"nur hohe Zirren",cLow:"tiefe Wolken",cVar:"wechselhaft",
     clearOf:"klar",
@@ -1394,7 +1398,8 @@ function renderNight(){
     else if(best.avg>=35)scoreCard.classList.add("card-mid");
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
-    $("astroVerdict").textContent=verdict(best.avg);
+    repWindow=formatTime(best.from)+" – "+formatTime(best.to);
+    $("astroVerdict").innerHTML='<div>'+verdict(best.avg)+'</div><div style="font-size:0.76rem;font-weight:500;color:var(--muted);margin-top:2px;">'+tf("astroWinSub",{w:repWindow})+'</div>';
 
     var avgCloud=Math.round(best.rows.reduce(function(a,r){return a+r.cloudPen},0)/best.rows.length);
     var avgMoon=Math.round(best.rows.reduce(function(a,r){return a+r.moonPen},0)/best.rows.length);
@@ -1417,7 +1422,6 @@ function renderNight(){
     $("cloudLayersSummary").textContent=repClouds+" ("+cloudNote+")";
 
     var clearHours=darkRows.filter(function(r){return weather.cloud_cover[r.idx]<=25}).length;
-    repWindow=formatTime(best.from)+" – "+formatTime(best.to);
     repClear=t("clearOf")+" "+clearHours+"/"+darkRows.length+" h";
     $("bestWindowInfo").textContent=repWindow+" ("+repClear+")";
 
