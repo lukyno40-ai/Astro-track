@@ -547,7 +547,7 @@ var DARK_SKY_AREAS=[
   {lat:48.774,lon:19.988,name:"Muránska planina (SK)"},
   {lat:50.818,lon:15.356,name:"Jizerky Dark Sky Park (CZ)"},
   {lat:49.992,lon:13.232,name:"Manětín Dark Sky Park (CZ)"},
-  {lat:47.074,lon:12.694,name:"Großglockner / Hohe Tauern (AT)"},
+  {lat:47.074,lon:12.694,name:"Grossglockner / Hohe Tauern (AT)"},
   {lat:47.583,lon:21.150,name:"Hortobágy Starry Sky Park (HU)"},
   {lat:42.936,lon:0.142,name:"Pic du Midi Reserve (FR)"},
   {lat:28.754,lon:-17.885,name:"Roque de los Muchachos / La Palma (ES)"}
