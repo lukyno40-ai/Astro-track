@@ -104,7 +104,7 @@ var I18N={
     daylight:"svetlo",loadingWeather:"Načítavam meteorologické dáta...",weatherErr:"Nepodarilo sa načítať počasie. Skús to neskôr.",noNightData:"Pre túto noc nie sú dáta.",
     todayNight:"Dnes v noci",tomorrowNight:"Zajtra v noci",bestWinTab:"Najlepšie okno: ",noAstroNight:"Bez astro noci",
     vExc:"Špičkové okno",vGood:"Dobré okno",vFair:"Zhoršené okno",vPoor:"Slabé okno",
-    clearSky:"Jasná obloha",tagCloud:"oblačnosť",tagMoon:"Mesiac",tagWind:"vietor",
+    clearSky:"Jasná obloha",tagCloud:"oblačnosť",tagMoon:"Mesiac",tagWind:"vietor",tagHaze:"opar",
     cClean:"čistá obloha",cCirrus:"len vysoké cirry",cLow:"nízka oblačnosť",cVar:"premenlivá",
     clearOf:"čistých",
     advDew:"⚠️ Vysoké riziko orosenia optiky (Δ {d} °C) — zapni vyhrievací pásik na objektív.",
@@ -157,7 +157,7 @@ var I18N={
       {name:"Geminidy",peak:"13. – 14. december",zhr:"150/hod",month:12,day:14}
     ],
     lblGuideCard:"📡 Ako čítať AstroTrack.eu",
-    guideHtml:'&bull; <strong>Astro Index (0–100 %):</strong> kombinuje nízku, strednú a vysokú oblačnosť, osvetlenie Mesiaca (keď je nad obzorom) a nárazy vetra. Počíta sa len pre hodiny, keď je Slnko pod obzorom.<br>&bull; <strong>Nízka / stredná / vysoká oblačnosť:</strong> vysoká oblačnosť (cirry) je na bežných radaroch ťažko vidieť, ale robí halo okolo hviezd a znižuje kontrast.<br>&bull; <strong>Rosný bod:</strong> ak je rozdiel medzi teplotou vzduchu a rosným bodom menší ako <strong>2.0 °C</strong>, na nevyhrievanom objektíve sa začne zrážať rosa.<br>&bull; <strong>Vlastné rozloženie &amp; detaily:</strong> kliknutím na kartu rozbalíš grafy; tlačidlom <strong>🧩 Rozloženie</strong> si karty presunieš podľa seba.',
+    guideHtml:'&bull; <strong>Astro Index (0–100 %):</strong> kombinuje nízku, strednú a vysokú oblačnosť, osvetlenie Mesiaca (keď je nad obzorom), dohľadnosť a nárazy vetra. Počíta sa len pre hodiny, keď je Slnko pod obzorom.<br>&bull; <strong>Nízka / stredná / vysoká oblačnosť:</strong> vysoká oblačnosť (cirry) je na bežných radaroch ťažko vidieť, ale robí halo okolo hviezd a znižuje kontrast.<br>&bull; <strong>Rosný bod:</strong> ak je rozdiel medzi teplotou vzduchu a rosným bodom menší ako <strong>2.0 °C</strong>, na nevyhrievanom objektíve sa začne zrážať rosa.<br>&bull; <strong>Vlastné rozloženie &amp; detaily:</strong> kliknutím na kartu rozbalíš grafy; tlačidlom <strong>🧩 Rozloženie</strong> si karty presunieš podľa seba.',
     repTitle:"📤 Astro hlásenie pre posádku",repStep1:"1. Tvoj verdikt",repStep2:"2. Poznámka (nepovinné)",
     repNotePh:"Napr. Vyrážame o 20:30, ber aj 50-tku a čelovku...",
     vGo:"✅ Ber techniku, oplatí sa",vWarn:"⚠️ Riskneme to",vNo:"❌ Dnes sedíme doma",
@@ -213,7 +213,7 @@ var I18N={
     daylight:"světlo",loadingWeather:"Načítám meteorologická data...",weatherErr:"Nepodařilo se načíst počasí. Zkus to později.",noNightData:"Pro tuto noc nejsou data.",
     todayNight:"Dnes v noci",tomorrowNight:"Zítra v noci",bestWinTab:"Nejlepší okno: ",noAstroNight:"Bez astro noci",
     vExc:"Špičkové okno",vGood:"Dobré okno",vFair:"Zhoršené okno",vPoor:"Slabé okno",
-    clearSky:"Jasná obloha",tagCloud:"oblačnost",tagMoon:"Měsíc",tagWind:"vítr",
+    clearSky:"Jasná obloha",tagCloud:"oblačnost",tagMoon:"Měsíc",tagWind:"vítr",tagHaze:"opar",
     cClean:"čistá obloha",cCirrus:"jen vysoké cirry",cLow:"nízká oblačnost",cVar:"proměnlivá",
     clearOf:"čistých",
     advDew:"⚠️ Vysoké riziko orosení optiky (Δ {d} °C) — zapni vyhřívací pásek na objektiv.",
@@ -266,7 +266,7 @@ var I18N={
       {name:"Geminidy",peak:"13. – 14. prosinec",zhr:"150/hod",month:12,day:14}
     ],
     lblGuideCard:"📡 Jak číst AstroTrack.eu",
-    guideHtml:'&bull; <strong>Astro Index (0–100 %):</strong> kombinuje nízkou, střední a vysokou oblačnost, osvětlení Měsíce (když je nad obzorem) a nárazy větru. Počítá se jen pro hodiny, kdy je Slunce pod obzorem.<br>&bull; <strong>Nízká / střední / vysoká oblačnost:</strong> vysoká oblačnost (cirry) je na běžných radarech těžko vidět, ale dělá halo kolem hvězd a snižuje kontrast.<br>&bull; <strong>Rosný bod:</strong> pokud je rozdíl mezi teplotou vzduchu a rosným bodem menší než <strong>2.0 °C</strong>, na nevyhřívaném objektivu se začne srážet rosa.<br>&bull; <strong>Vlastní rozložení &amp; detaily:</strong> kliknutím na kartu rozbalíš grafy; tlačítkem <strong>🧩 Rozložení</strong> si karty přesuneš podle sebe.',
+    guideHtml:'&bull; <strong>Astro Index (0–100 %):</strong> kombinuje nízkou, střední a vysokou oblačnost, osvětlení Měsíce (když je nad obzorem), dohlednost a nárazy větru. Počítá se jen pro hodiny, kdy je Slunce pod obzorem.<br>&bull; <strong>Nízká / střední / vysoká oblačnost:</strong> vysoká oblačnost (cirry) je na běžných radarech těžko vidět, ale dělá halo kolem hvězd a snižuje kontrast.<br>&bull; <strong>Rosný bod:</strong> pokud je rozdíl mezi teplotou vzduchu a rosným bodem menší než <strong>2.0 °C</strong>, na nevyhřívaném objektivu se začne srážet rosa.<br>&bull; <strong>Vlastní rozložení &amp; detaily:</strong> kliknutím na kartu rozbalíš grafy; tlačítkem <strong>🧩 Rozložení</strong> si karty přesuneš podle sebe.',
     repTitle:"📤 Astro hlášení pro posádku",repStep1:"1. Tvůj verdikt",repStep2:"2. Poznámka (nepovinné)",
     repNotePh:"Např. Vyrážíme ve 20:30, vezmi i 50ku a čelovku...",
     vGo:"✅ Ber techniku, vyplatí se",vWarn:"⚠️ Riskneme to",vNo:"❌ Dnes sedíme doma",
@@ -322,7 +322,7 @@ var I18N={
     daylight:"daylight",loadingWeather:"Loading weather data...",weatherErr:"Failed to load weather data. Try again later.",noNightData:"No data available for this night.",
     todayNight:"Tonight",tomorrowNight:"Tomorrow Night",bestWinTab:"Best window: ",noAstroNight:"No astro night",
     vExc:"Prime Window",vGood:"Good Window",vFair:"Fair Window",vPoor:"Poor Window",
-    clearSky:"Clear sky",tagCloud:"clouds",tagMoon:"Moon",tagWind:"wind",
+    clearSky:"Clear sky",tagCloud:"clouds",tagMoon:"Moon",tagWind:"wind",tagHaze:"haze",
     cClean:"clear sky",cCirrus:"high cirrus only",cLow:"low clouds",cVar:"variable",
     clearOf:"clear",
     advDew:"⚠️ High lens fogging risk (Δ {d} °C) — turn on your dew heater.",
@@ -375,7 +375,7 @@ var I18N={
       {name:"Geminids",peak:"Dec 13 – 14",zhr:"150/hr",month:12,day:14}
     ],
     lblGuideCard:"📡 How to Read AstroTrack.eu",
-    guideHtml:'&bull; <strong>Astro Index (0–100%):</strong> combines low, mid and high cloud layers, Moon brightness (when above horizon) and wind gusts. Calculated only while the Sun is below the horizon.<br>&bull; <strong>Low / Mid / High Clouds:</strong> thin high cirrus is hard to spot on standard radars, yet creates star halos and reduces contrast.<br>&bull; <strong>Dew Margin:</strong> when the spread between air temp and dew point drops below <strong>2.0 °C</strong>, dew will form on unheated glass.<br>&bull; <strong>Custom Layout &amp; Details:</strong> click any top card for charts; use <strong>🧩 Layout</strong> to reorder cards your way.',
+    guideHtml:'&bull; <strong>Astro Index (0–100%):</strong> combines low, mid and high cloud layers, Moon brightness (when above horizon), visibility and wind gusts. Calculated only while the Sun is below the horizon.<br>&bull; <strong>Low / Mid / High Clouds:</strong> thin high cirrus is hard to spot on standard radars, yet creates star halos and reduces contrast.<br>&bull; <strong>Dew Margin:</strong> when the spread between air temp and dew point drops below <strong>2.0 °C</strong>, dew will form on unheated glass.<br>&bull; <strong>Custom Layout &amp; Details:</strong> click any top card for charts; use <strong>🧩 Layout</strong> to reorder cards your way.',
     repTitle:"📤 Night Field Briefing",repStep1:"1. Your Verdict",repStep2:"2. Note (optional)",
     repNotePh:"e.g. Leaving at 20:30, bring the 50mm lens and red headlamp...",
     vGo:"✅ Pack gear, worth it",vWarn:"⚠️ Worth a gamble",vNo:"❌ Stay home tonight",
@@ -431,7 +431,7 @@ var I18N={
     daylight:"Taglicht",loadingWeather:"Wetterdaten werden geladen...",weatherErr:"Wetterdaten konnten nicht geladen werden.",noNightData:"Keine Daten für diese Nacht.",
     todayNight:"Heute Nacht",tomorrowNight:"Morgen Nacht",bestWinTab:"Bestes Fenster: ",noAstroNight:"Keine Astro-Nacht",
     vExc:"Top-Fenster",vGood:"Gutes Fenster",vFair:"Mäßiges Fenster",vPoor:"Schwaches Fenster",
-    clearSky:"Klarer Himmel",tagCloud:"Wolken",tagMoon:"Mond",tagWind:"Wind",
+    clearSky:"Klarer Himmel",tagCloud:"Wolken",tagMoon:"Mond",tagWind:"Wind",tagHaze:"Dunst",
     cClean:"klarer Himmel",cCirrus:"nur hohe Zirren",cLow:"tiefe Wolken",cVar:"wechselhaft",
     clearOf:"klar",
     advDew:"⚠️ Hohes Beschlagsrisiko (Δ {d} °C) — Tauheizung einschalten!",
@@ -484,7 +484,7 @@ var I18N={
       {name:"Geminiden",peak:"13. – 14. Dezember",zhr:"150/Std.",month:12,day:14}
     ],
     lblGuideCard:"📡 So liest du AstroTrack.eu",
-    guideHtml:'&bull; <strong>Astro-Index (0–100 %):</strong> kombiniert tiefe, mittlere und hohe Wolken, Mondhelligkeit (über dem Horizont) und Windböen. Wird nur berechnet, wenn die Sonne unter dem Horizont steht.<br>&bull; <strong>Tiefe / mittlere / hohe Wolken:</strong> dünne hohe Zirren sind auf normalen Radaren kaum sichtbar, erzeugen aber Halos um Sterne.<br>&bull; <strong>Taupunkt-Abstand:</strong> sinkt die Differenz unter <strong>2.0 °C</strong>, beschlägt ungeschütztes Glas.<br>&bull; <strong>Eigenes Layout &amp; Details:</strong> Klick auf eine Karte öffnet Grafiken; mit <strong>🧩 Layout</strong> kannst du Karten frei anordnen.',
+    guideHtml:'&bull; <strong>Astro-Index (0–100 %):</strong> kombiniert tiefe, mittlere und hohe Wolken, Mondhelligkeit (über dem Horizont), Sichtweite und Windböen. Wird nur berechnet, wenn die Sonne unter dem Horizont steht.<br>&bull; <strong>Tiefe / mittlere / hohe Wolken:</strong> dünne hohe Zirren sind auf normalen Radaren kaum sichtbar, erzeugen aber Halos um Sterne.<br>&bull; <strong>Taupunkt-Abstand:</strong> sinkt die Differenz unter <strong>2.0 °C</strong>, beschlägt ungeschütztes Glas.<br>&bull; <strong>Eigenes Layout &amp; Details:</strong> Klick auf eine Karte öffnet Grafiken; mit <strong>🧩 Layout</strong> kannst du Karten frei anordnen.',
     repTitle:"📤 Nacht-Briefing für die Crew",repStep1:"1. Dein Fazit",repStep2:"2. Notiz (optional)",
     repNotePh:"z. B. Abfahrt 20:30, 50mm-Objektiv und Rotlicht-Stirnlampe einpacken...",
     vGo:"✅ Ausrüstung packen, lohnt sich",vWarn:"⚠️ Wir riskieren es",vNo:"❌ Heute bleiben wir zu Hause",
@@ -1281,7 +1281,7 @@ async function loadWeather(){
   try{
     var url="https://api.open-meteo.com/v1/forecast?latitude="+currentLat+"&longitude="+currentLon+
       "&hourly=temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_gusts_10m,visibility,pressure_msl"+
-      "&timezone=auto&forecast_days=7&wind_speed_unit=kmh";
+      "&timezone=auto&past_days=1&forecast_days=7&wind_speed_unit=kmh";
     var data=await (await fetch(url)).json();
     if(my!==loadSeq)return;
     if(!data.hourly)throw new Error("no data");
@@ -1300,7 +1300,21 @@ function buildNights(){
   nights=[];
   var days=[];
   weather.time.forEach(function(tm){var d=tm.slice(0,10);if(days.indexOf(d)<0)days.push(d)});
-  for(var i=0;i<days.length-1&&i<6;i++){
+  var nowMs=Date.now();
+  var todayLocalStr=new Date(nowMs+utcOffset*1000).toISOString().slice(0,10);
+  var startIdx=0;
+  for(var dIdx=0;dIdx<days.length-1;dIdx++){
+    var morningEnd=hourInstant(days[dIdx+1]+"T07:00").getTime();
+    if(days[dIdx+1]===todayLocalStr&&nowMs<morningEnd){
+      startIdx=dIdx;
+      break;
+    }
+    if(days[dIdx]>=todayLocalStr){
+      startIdx=dIdx;
+      break;
+    }
+  }
+  for(var i=startIdx;i<days.length-1&&nights.length<6;i++){
     var noon=hourInstant(days[i]+"T12:00"),noon2=hourInstant(days[i+1]+"T12:00");
     var s1=AstroMath.getSunTimes(noon,currentLat,currentLon),s2=AstroMath.getSunTimes(noon2,currentLat,currentLon);
     var rows=[];
@@ -1312,16 +1326,18 @@ function buildNights(){
       var sunDown=s1.sunset&&s2.sunrise?(inst>=s1.sunset&&inst<=s2.sunrise):false;
       var low=weather.cloud_cover_low[idx],mid=weather.cloud_cover_mid[idx],high=weather.cloud_cover_high[idx];
       var gust=weather.wind_gusts_10m[idx];
+      var visM=weather.visibility[idx];
       var moonPos=AstroMath.getMoonPosition(inst,currentLat,currentLon);
       var moonUp=moonPos.altitude>0;
       var ill=AstroMath.getMoonIllumination(inst).fraction;
       var cloudPen=Math.round(low*.55+mid*.3+high*.15);
       var moonPen=moonUp?Math.round(ill*35):0;
       var windPen=gust>35?15:gust>20?7:0;
-      var score=Math.max(0,Math.min(100,100-cloudPen-moonPen-windPen));
+      var visPen=(visM!=null&&visM<10000)?Math.min(20,Math.round((10000-visM)/500)):0;
+      var score=Math.max(0,Math.min(100,100-cloudPen-moonPen-windPen-visPen));
       rows.push({
         time:inst,idx:idx,dark:dark,sunDown:sunDown,score:score,
-        cloudPen:cloudPen,moonPen:moonPen,windPen:windPen,
+        cloudPen:cloudPen,moonPen:moonPen,windPen:windPen,visPen:visPen,
         moonAltDeg:Math.round(moonPos.altitude*180/Math.PI)
       });
     });
@@ -1332,9 +1348,12 @@ function buildNights(){
 function nightBest(n){
   var dark=n.rows.filter(function(r){return r.dark||(!n.s1.night&&r.sunDown)});
   if(!dark.length)return null;
+  var cutoff=Date.now()-36e5;
+  var futureDark=dark.filter(function(r){return r.time.getTime()>=cutoff});
+  var pool=futureDark.length?futureDark:dark;
   var best=null;
-  for(var i=0;i<dark.length;i++){
-    var w=dark.slice(i,i+3);
+  for(var i=0;i<pool.length;i++){
+    var w=pool.slice(i,i+3);
     var avg=w.reduce(function(a,r){return a+r.score},0)/w.length;
     if(!best||avg>best.avg){
       best={avg:Math.round(avg),from:w[0].time,to:new Date(w[w.length-1].time.getTime()+36e5),rows:w};
@@ -1420,19 +1439,21 @@ function renderNight(){
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     repWindow=formatTime(best.from)+" – "+formatTime(best.to);
-    $("astroVerdict").innerHTML=verdict(best.avg)+' <span style="font-size:0.82rem;font-weight:500;color:var(--muted);">('+repWindow+')</span>';
+    $("astroVerdict").textContent=verdict(best.avg);
 
     var avgCloud=Math.round(best.rows.reduce(function(a,r){return a+r.cloudPen},0)/best.rows.length);
     var avgMoon=Math.round(best.rows.reduce(function(a,r){return a+r.moonPen},0)/best.rows.length);
     var avgWind=Math.round(best.rows.reduce(function(a,r){return a+r.windPen},0)/best.rows.length);
+    var avgVisPen=Math.round(best.rows.reduce(function(a,r){return a+(r.visPen||0)},0)/best.rows.length);
 
     function addTag(txt,tone){
       var sp=document.createElement("span");sp.className="factor-tag "+tone;sp.textContent=txt;factorsEl.appendChild(sp);
     }
     if(avgCloud>0)addTag("-"+avgCloud+" % "+t("tagCloud"),avgCloud>30?"bad":"warn");
-    else addTag(t("clearSky"),"ok");
+    else if(avgVisPen===0)addTag(t("clearSky"),"ok");
     if(avgMoon>0)addTag("-"+avgMoon+" % "+t("tagMoon"),avgMoon>18?"bad":"warn");
     if(avgWind>0)addTag("-"+avgWind+" % "+t("tagWind"),"warn");
+    if(avgVisPen>0)addTag("-"+avgVisPen+" % "+t("tagHaze"),avgVisPen>10?"bad":"warn");
 
     var avgL=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_low[r.idx]},0)/best.rows.length);
     var avgM=Math.round(best.rows.reduce(function(a,r){return a+weather.cloud_cover_mid[r.idx]},0)/best.rows.length);
