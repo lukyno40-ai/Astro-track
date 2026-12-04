@@ -81,7 +81,7 @@ var I18N={
     myPlaces:"Moje miesta:",myPlacesEmpty:"zatiaľ žiadne — vyhľadaj lokalitu a klikni na 📌 Pripnúť",
     noPlaceFound:"Žiadna lokalita sa nenašla.",searchOffline:"Vyhľadávanie je dočasne nedostupné.",
     geoUnsupported:"Prehliadač nepodporuje GPS polohu.",geoErr:"Nepodarilo sa získať polohu. Povoľ prístup v prehliadači.",
-    myGps:"Moja GPS poloha",
+    myGps:"Moja poloha",
     togDetail:"Detail",togHide:"Skryť",togWeather:"Priebeh & tlak",togNight:"Súmraky",togMoon:"Výška v noci",togAurora:"48h graf",togIss:"Azimut & smer",
     lblCloudLayers:"Oblačnosť N / S / V",lblBestWindow:"Najlepšie okno & čistá tma",
     lblDetVis:"Min. dohľadnosť",lblDetDew:"Min. rezerva rosného bodu",lblDetWind:"Max. nárazy vetra",
@@ -103,8 +103,7 @@ var I18N={
     thCols:["Čas","Astro Index","Celková oblačnosť","Nízka / Stredná / Vysoká","Teplota (pocitovo)","Rosný bod (riziko)","Vietor (nárazy)","Viditeľnosť"],
     daylight:"svetlo",loadingWeather:"Načítavam meteorologické dáta...",weatherErr:"Nepodarilo sa načítať počasie. Skús to neskôr.",noNightData:"Pre túto noc nie sú dáta.",
     todayNight:"Dnes v noci",tomorrowNight:"Zajtra v noci",bestWinTab:"Najlepšie okno: ",noAstroNight:"Bez astro noci",
-    vExc:"Špičkové okno na foto",vGood:"Dobré okno na foto",vFair:"Zhoršené okno na foto",vPoor:"Slabé okno na foto",
-    astroWinSub:"Astro skóre okna ({w})",
+    vExc:"Špičkové okno",vGood:"Dobré okno",vFair:"Zhoršené okno",vPoor:"Slabé okno",
     clearSky:"Jasná obloha",tagCloud:"oblačnosť",tagMoon:"Mesiac",tagWind:"vietor",
     cClean:"čistá obloha",cCirrus:"len vysoké cirry",cLow:"nízka oblačnosť",cVar:"premenlivá",
     clearOf:"čistých",
@@ -191,7 +190,7 @@ var I18N={
     myPlaces:"Moje místa:",myPlacesEmpty:"zatím žádná — vyhledej lokalitu a klikni na 📌 Připnout",
     noPlaceFound:"Žádná lokalita nebyla nalezena.",searchOffline:"Vyhledávání je dočasně nedostupné.",
     geoUnsupported:"Prohlížeč nepodporuje GPS polohu.",geoErr:"Nepodařilo se získat polohu. Povol přístup v prohlížeči.",
-    myGps:"Moje GPS poloha",
+    myGps:"Moje poloha",
     togDetail:"Detail",togHide:"Skrýt",togWeather:"Průběh & tlak",togNight:"Soumraky",togMoon:"Výška v noci",togAurora:"48h graf",togIss:"Azimut & směr",
     lblCloudLayers:"Oblačnost N / S / V",lblBestWindow:"Nejlepší okno & čistá tma",
     lblDetVis:"Min. dohlednost",lblDetDew:"Min. rezerva rosného bodu",lblDetWind:"Max. nárazy větru",
@@ -213,8 +212,7 @@ var I18N={
     thCols:["Čas","Astro Index","Celková oblačnost","Nízká / Střední / Vysoká","Teplota (pocitově)","Rosný bod (riziko)","Vítr (nárazy)","Viditelnost"],
     daylight:"světlo",loadingWeather:"Načítám meteorologická data...",weatherErr:"Nepodařilo se načíst počasí. Zkus to později.",noNightData:"Pro tuto noc nejsou data.",
     todayNight:"Dnes v noci",tomorrowNight:"Zítra v noci",bestWinTab:"Nejlepší okno: ",noAstroNight:"Bez astro noci",
-    vExc:"Špičkové okno na focení",vGood:"Dobré okno na focení",vFair:"Zhoršené okno na focení",vPoor:"Slabé okno na focení",
-    astroWinSub:"Astro skóre okna ({w})",
+    vExc:"Špičkové okno",vGood:"Dobré okno",vFair:"Zhoršené okno",vPoor:"Slabé okno",
     clearSky:"Jasná obloha",tagCloud:"oblačnost",tagMoon:"Měsíc",tagWind:"vítr",
     cClean:"čistá obloha",cCirrus:"jen vysoké cirry",cLow:"nízká oblačnost",cVar:"proměnlivá",
     clearOf:"čistých",
@@ -256,8 +254,8 @@ var I18N={
     isoDarkNight:"Tmavá noc — zkus ISO 1600 – 3200 (na test kompozice klidně ISO 6400).",
     isoDewWarn:" Pozor na rosu (Δ {d} °C)!",
     lblCamTipsCard:"🎛️ Rychlé nastavení foťáku do tmy",
-    camTipsHtml:'&bull; <strong>Formát &amp; expozice:</strong> vždy foť do <strong>RAW</strong> v režimu <strong>M</strong>, clonu otevři naplno (příp. o 1/3 EV přicloň pro ostřejší rohy).<br>&bull; <strong>Ostření:</strong> přepni na <strong>MF</strong>, zapni Live View, přibliž si nejjasnější hvězdu na <strong>10×</strong> a zaostři tak, aby byla co nejmenší.<br>&bull; <strong>Stativ &amp; otřesy:</strong> vypni stabilizaci v těle i v objektivu (<strong>IBIS / OIS OFF</strong>) a použij <strong>2s samospoušť</strong> nebo intervalometr.<br>&bull; <strong>Šum &amp; barvy:</strong> vypni <em>Long Exposure Noise Reduction</em> (jinak čekáš dvojnásobek času po každé fotce), vyvážení bílé nastav pevně na <strong>3800 – 4200 K</strong>.',
-    lblMeteorsCard:"☄️ Hlavní meteorické roje v roku",nextBadge:" (nejbližší)",
+    camTipsHtml:'&bull; <strong>Formát &amp; expozice:</strong> vždy foť do <strong>RAW</strong> v režimu <strong>M</strong>, clonu otevři naplno (příp. o 1/3 EV přicloň pro ostřejší rohy).<br>&bull; <strong>Ostření:</strong> přepni na <strong>MF</strong>, zapni Live View, přibliž si nejjasnější hvězdu na <strong>10×</strong> a zaostři tak, aby byla co nejmenší.<br>&bull; <strong>Stativ &amp; otřesy:</strong> vypni stabilizaci v těle i v objektivu (<strong>IBIS / OIS OFF</strong>) a použij <strong>2s samospoušť</strong> nebo intervalometer.<br>&bull; <strong>Šum &amp; barvy:</strong> vypni <em>Long Exposure Noise Reduction</em> (jinak čekáš dvojnásobek času po každé fotce), vyvážení bílé nastav pevně na <strong>3800 – 4200 K</strong>.',
+    lblMeteorsCard:"☄️ Hlavní meteorické roje v roce",nextBadge:" (nejbližší)",
     meteors:[
       {name:"Kvadrantidy",peak:"3. – 4. leden",zhr:"110/hod",month:1,day:4},
       {name:"Lyridy",peak:"22. – 23. duben",zhr:"18/hod",month:4,day:22},
@@ -301,7 +299,7 @@ var I18N={
     myPlaces:"Saved spots:",myPlacesEmpty:"none yet — search a location and click 📌 Pin",
     noPlaceFound:"No matching location found.",searchOffline:"Search is temporarily unavailable.",
     geoUnsupported:"Geolocation is not supported by your browser.",geoErr:"Unable to get location. Please allow location access.",
-    myGps:"My GPS Location",
+    myGps:"My Location",
     togDetail:"Details",togHide:"Hide",togWeather:"Trend & Pressure",togNight:"Twilights",togMoon:"Night Altitude",togAurora:"48h Chart",togIss:"Azimuth & Path",
     lblCloudLayers:"Clouds Low / Mid / High",lblBestWindow:"Best Window & Clear Dark",
     lblDetVis:"Min. Visibility",lblDetDew:"Min. Dew Margin",lblDetWind:"Max. Wind Gusts",
@@ -323,8 +321,7 @@ var I18N={
     thCols:["Time","Astro Index","Total Cloud","Low / Mid / High","Temp (Feels)","Dew Margin","Wind (Gusts)","Visibility"],
     daylight:"daylight",loadingWeather:"Loading weather data...",weatherErr:"Failed to load weather data. Try again later.",noNightData:"No data available for this night.",
     todayNight:"Tonight",tomorrowNight:"Tomorrow Night",bestWinTab:"Best window: ",noAstroNight:"No astro night",
-    vExc:"Prime Photo Window",vGood:"Good Photo Window",vFair:"Fair Photo Window",vPoor:"Poor Photo Window",
-    astroWinSub:"Window Astro Score ({w})",
+    vExc:"Prime Window",vGood:"Good Window",vFair:"Fair Window",vPoor:"Poor Window",
     clearSky:"Clear sky",tagCloud:"clouds",tagMoon:"Moon",tagWind:"wind",
     cClean:"clear sky",cCirrus:"high cirrus only",cLow:"low clouds",cVar:"variable",
     clearOf:"clear",
@@ -411,7 +408,7 @@ var I18N={
     myPlaces:"Meine Orte:",myPlacesEmpty:"noch keine — Ort suchen und auf 📌 Anheften klicken",
     noPlaceFound:"Kein passender Ort gefunden.",searchOffline:"Suche vorübergehend nicht verfügbar.",
     geoUnsupported:"Standortbestimmung wird vom Browser nicht unterstützt.",geoErr:"Standort konnte nicht ermittelt werden.",
-    myGps:"Mein GPS-Standort",
+    myGps:"Mein Standort",
     togDetail:"Details",togHide:"Ausblenden",togWeather:"Verlauf & Druck",togNight:"Dämmerung",togMoon:"Nachthöhe",togAurora:"48h-Grafik",togIss:"Azimut & Kurs",
     lblCloudLayers:"Bewölkung T / M / H",lblBestWindow:"Bestes Fenster & klare Nacht",
     lblDetVis:"Min. Sichtweite",lblDetDew:"Min. Taupunkt-Reserve",lblDetWind:"Max. Windböen",
@@ -433,8 +430,7 @@ var I18N={
     thCols:["Zeit","Astro-Index","Gesamtwolken","Tief / Mittel / Hoch","Temp. (gefühlt)","Taupunkt-Abstand","Wind (Böen)","Sichtweite"],
     daylight:"Taglicht",loadingWeather:"Wetterdaten werden geladen...",weatherErr:"Wetterdaten konnten nicht geladen werden.",noNightData:"Keine Daten für diese Nacht.",
     todayNight:"Heute Nacht",tomorrowNight:"Morgen Nacht",bestWinTab:"Bestes Fenster: ",noAstroNight:"Keine Astro-Nacht",
-    vExc:"Top-Zeitfenster zum Fotografieren",vGood:"Gutes Zeitfenster zum Fotografieren",vFair:"Mäßiges Zeitfenster",vPoor:"Schwaches Zeitfenster",
-    astroWinSub:"Astro-Score Zeitfenster ({w})",
+    vExc:"Top-Fenster",vGood:"Gutes Fenster",vFair:"Mäßiges Fenster",vPoor:"Schwaches Fenster",
     clearSky:"Klarer Himmel",tagCloud:"Wolken",tagMoon:"Mond",tagWind:"Wind",
     cClean:"klarer Himmel",cCirrus:"nur hohe Zirren",cLow:"tiefe Wolken",cVar:"wechselhaft",
     clearOf:"klar",
@@ -533,6 +529,7 @@ function tf(key,vars){
 
 var $=function(id){return document.getElementById(id)};
 var urlParams=new URLSearchParams(location.search);
+var hasExplicitUrlLoc=urlParams.has("lat")&&urlParams.has("lon");
 var currentLat=parseFloat(urlParams.get("lat"))||49.18;
 var currentLon=parseFloat(urlParams.get("lon"))||19.03;
 var currentName=urlParams.get("name")||"Malá Fatra (Vrátna)";
@@ -547,7 +544,7 @@ var DARK_SKY_AREAS=[
   {lat:48.774,lon:19.988,name:"Muránska planina (SK)"},
   {lat:50.818,lon:15.356,name:"Jizerky Dark Sky Park (CZ)"},
   {lat:49.992,lon:13.232,name:"Manětín Dark Sky Park (CZ)"},
-  {lat:47.074,lon:12.694,name:"Grossglockner / Hohe Tauern (AT)"},
+  {lat:47.074,lon:12.694,name:"Großglockner / Hohe Tauern (AT)"},
   {lat:47.583,lon:21.150,name:"Hortobágy Starry Sky Park (HU)"},
   {lat:42.936,lon:0.142,name:"Pic du Midi Reserve (FR)"},
   {lat:28.754,lon:-17.885,name:"Roque de los Muchachos / La Palma (ES)"}
@@ -994,11 +991,35 @@ function renderPresets(){
   });
 }
 
+async function resolveGpsLocation(lat,lon){
+  var fallback=t("myGps")+" ("+lat.toFixed(2)+", "+lon.toFixed(2)+")";
+  setLocation(lat,lon,fallback);
+  try{
+    var apiLang=currentLang==="cz"?"cs":currentLang;
+    var r=await (await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat.toFixed(5)+"&lon="+lon.toFixed(5)+"&accept-language="+apiLang)).json();
+    if(r&&r.address){
+      var a=r.address;
+      var city=a.village||a.town||a.city||a.municipality||a.county;
+      var region=a.state||a.region;
+      var cc=a.country_code?a.country_code.toUpperCase():"";
+      if(city){
+        var nice=city+(region&&region!==city?", "+region:"")+(cc?" ("+cc+")":"");
+        currentName=nice;
+        $("locHeader").textContent="📍 "+nice;
+        var u=new URL(location.href);
+        u.searchParams.set("name",nice);
+        try{history.replaceState(null,"",u)}catch(e){}
+        updatePinBtn();
+      }
+    }
+  }catch(e){}
+}
+
 $("geoBtn").onclick=function(){
   if(!navigator.geolocation){alert(t("geoUnsupported"));return}
   navigator.geolocation.getCurrentPosition(function(p){
-    setLocation(p.coords.latitude,p.coords.longitude,t("myGps")+" ("+p.coords.latitude.toFixed(2)+", "+p.coords.longitude.toFixed(2)+")");
-  },function(){alert(t("geoErr"))});
+    resolveGpsLocation(p.coords.latitude,p.coords.longitude);
+  },function(){alert(t("geoErr"))},{timeout:8000});
 };
 
 /* ---------- Globálne vyhľadávanie lokalít ---------- */
@@ -1399,7 +1420,7 @@ function renderNight(){
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     repWindow=formatTime(best.from)+" – "+formatTime(best.to);
-    $("astroVerdict").innerHTML='<div>'+verdict(best.avg)+'</div><div style="font-size:0.76rem;font-weight:500;color:var(--muted);margin-top:2px;">'+tf("astroWinSub",{w:repWindow})+'</div>';
+    $("astroVerdict").innerHTML=verdict(best.avg)+' <span style="font-size:0.82rem;font-weight:500;color:var(--muted);">('+repWindow+')</span>';
 
     var avgCloud=Math.round(best.rows.reduce(function(a,r){return a+r.cloudPen},0)/best.rows.length);
     var avgMoon=Math.round(best.rows.reduce(function(a,r){return a+r.moonPen},0)/best.rows.length);
@@ -2036,7 +2057,23 @@ loadSavedLayout();
 initDarkSkySelect();
 loadCamPrefs();
 applyLanguage();
-setLocation(currentLat,currentLon,currentName);
+
+if(!hasExplicitUrlLoc){
+  var pinned=getCustomLocs();
+  if(pinned.length){
+    setLocation(pinned[0].lat,pinned[0].lon,pinned[0].name);
+  }else if(navigator.geolocation){
+    setLocation(currentLat,currentLon,currentName);
+    navigator.geolocation.getCurrentPosition(function(p){
+      resolveGpsLocation(p.coords.latitude,p.coords.longitude);
+    },function(){},{timeout:6000});
+  }else{
+    setLocation(currentLat,currentLon,currentName);
+  }
+}else{
+  setLocation(currentLat,currentLon,currentName);
+}
+
 setInterval(loadIssData,15000);
 setInterval(loadAuroraData,300000);
 setInterval(updateNightTimeline,30000);
