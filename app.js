@@ -1391,10 +1391,7 @@ function renderNight(){
   if(best){
     var c=best.avg>=65?"score-good":best.avg>=35?"score-mid":"score-bad";
     if(best.avg>=65)scoreCard.classList.add("card-good");
-      <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7;">
-  Astro skóre (najlepšie okno)
-</div>
-    else if(best.avg>=35)scoreCard.classList.add("card-mid");
+   vg>=35)scoreCard.classList.add("card-mid");
     $("astroScore").className="big-score "+c;
     $("astroScore").textContent=best.avg+"%";
     $("astroVerdict").textContent=verdict(best.avg);
