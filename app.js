@@ -103,7 +103,7 @@ var I18N={
     thCols:["Čas","Astro Index","Celková oblačnosť","Nízka / Stredná / Vysoká","Teplota (pocitovo)","Rosný bod (riziko)","Vietor (nárazy)","Viditeľnosť"],
     daylight:"svetlo",loadingWeather:"Načítavam meteorologické dáta...",weatherErr:"Nepodarilo sa načítať počasie. Skús to neskôr.",noNightData:"Pre túto noc nie sú dáta.",
     todayNight:"Dnes v noci",tomorrowNight:"Zajtra v noci",bestWinTab:"Najlepšie okno: ",noAstroNight:"Bez astro noci",
-    vExc:"Špičkové okno na Fotenie",vGood:"Dobré okno na Fotenie",vFair:"Zhoršené okno",vPoor:"Slabé okno",
+    vExc:"Špičkové okno na fotografovanie",vGood:"Dobré okno na fotografovanie",vFair:"Zhoršené okno",vPoor:"Slabé okno",
     clearSky:"Jasná obloha",tagCloud:"oblačnosť",tagMoon:"Mesiac",tagWind:"vietor",tagHaze:"opar",
     cClean:"čistá obloha",cCirrus:"len vysoké cirry",cLow:"nízka oblačnosť",cVar:"premenlivá",
     clearOf:"čistých",
