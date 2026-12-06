@@ -1,4 +1,4 @@
-var cloudNote = (avgL<=15 && avgM<=15 && avgH<=15)
+ var cloudNote = (avgL<=15 && avgM<=15 && avgH<=15)
   ? t("cClean")
   : (avgL<=15 && avgM<=20 && avgH>50)
     ? "husté vysoké cirry"
