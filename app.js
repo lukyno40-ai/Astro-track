@@ -1,4 +1,12 @@
- var AstroMath=(function(){
+var cloudNote = (avgL<=15 && avgM<=15 && avgH<=15)
+  ? t("cClean")
+  : (avgL<=15 && avgM<=20 && avgH>50)
+    ? "husté vysoké cirry"
+    : (avgL<=15 && avgM<=20 && avgH>20)
+      ? t("cCirrus")
+      : (avgL>35)
+        ? t("cLow")
+        : t("cVar"); var AstroMath=(function(){
   var rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545,e=rad*23.4397;
   function toJulian(d){return d.valueOf()/dayMs-.5+J1970}
   function fromJulian(j){return new Date((j+.5-J1970)*dayMs)}
